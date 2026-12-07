@@ -777,6 +777,16 @@ end
     @test lw["groups"]["group3"]["metadata"]["Plate reader"] == false
 end
 
+@testitem "group of groups only expands exact names" begin
+    using DataFrames
+    groups = DataFrame(Name=["group", "parent"],
+        Samples=["plate_01_a1", "group, group_extra, plate_01_[a,b][1:2]"])
+
+    Longwing.process_groups_of_groups!(groups)
+
+    @test groups.Samples[2] == "plate_01_a1, group_extra, plate_01_[a,b][1:2]"
+end
+
 @testitem "invalid group syntax" begin
     # Test that invalid group syntax throws an error
     @test_throws "Invalid well syntax in group expansion" Longwing.expand_groups("plate_01_[1:12]")
