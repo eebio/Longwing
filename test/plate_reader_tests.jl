@@ -1115,3 +1115,168 @@ end
     @test isfile(joinpath(pwd(), "quantification_relative.png"))
     rm(joinpath(pwd(), "quantification_relative.png"), force=true)
 end
+
+@testitem "fitting" begin
+    println("fitting")
+    using DataFrames
+    using Random
+    using OrdinaryDiffEq
+    Random.seed!(1234)
+
+    # FunctionFit
+    f(p, x) = p[1]*exp(-((x - p[2])^2)) + p[3]
+    f_noise(p, x) = f(p, x) .+ 0.01 * randn()
+    true_params = [[2.0, 2.0, 1.0], [1.7, 0.8, 1.5], [0.7, 1.1, 0.0]]
+    x_data = collect(0.0:0.1:10.0) .* 60000
+    data = DataFrame(plate_01_a1=[f_noise(true_params[1], x ./ 60000) for x in x_data],
+        plate_01_a2=[f_noise(true_params[2], x ./ 60000) for x in x_data],
+        plate_01_a3=[f_noise(true_params[3], x ./ 60000) for x in x_data])
+    out = fit(data, DataFrame(plate_01_time=x_data), FunctionFit(f, ones(3); lower_bounds=zeros(3)); plot_directory=".")
+    @test ncol(out) == 3
+    @test nrow(out) == 3
+    @test out[!, "plate_01_a1"] ≈ true_params[1] atol=1e-2
+    @test out[!, "plate_01_a2"] ≈ true_params[2] atol=1e-2
+    @test out[!, "plate_01_a3"] ≈ true_params[3] atol=0.2
+    @test isfile(joinpath(pwd(), "FunctionFit_plate_01_a1.png"))
+    @test isfile(joinpath(pwd(), "FunctionFit_plate_01_a2.png"))
+    @test isfile(joinpath(pwd(), "FunctionFit_plate_01_a3.png"))
+    rm(joinpath(pwd(), "FunctionFit_plate_01_a1.png"), force=true)
+    rm(joinpath(pwd(), "FunctionFit_plate_01_a2.png"), force=true)
+    rm(joinpath(pwd(), "FunctionFit_plate_01_a3.png"), force=true)
+
+    # DiffEqFit
+    function f(u, p, t)
+        return p[1] * u - p[2] * u ^ 2
+    end
+    prob = ODEProblem(f, 1.0, (0.0, 5.0), [1.5, 1.0])
+    time = DataFrame(plate_01_time=collect(0.0:0.1:5.0) .* 60000)
+    sol1 = solve(prob, Tsit5(), saveat=time[!, "plate_01_time"] ./ 60000)
+    sol2 = solve(remake(prob, p=[0.8, 0.9]), Tsit5(), saveat=time[!, "plate_01_time"] ./ 60000)
+    data = DataFrame(plate_01_a1=sol1.u, plate_01_a2=sol2.u)
+    out = fit(data, time, DiffEqFit(remake(prob, p=[1.4, 1.1]), [1.4, 1.1], (prob, p, name) -> remake(prob, p=p)); plot_directory="tmp")
+    @test ncol(out) == 2
+    @test nrow(out) == 2
+    @test out[!, "plate_01_a1"] ≈ [1.5, 1.0] atol=1e-2
+    @test out[!, "plate_01_a2"] ≈ [0.8, 0.9] atol=1e-2
+    @test isfile(joinpath(pwd(), "tmp", "DiffEqFit_plate_01_a1.png"))
+    @test isfile(joinpath(pwd(), "tmp", "DiffEqFit_plate_01_a2.png"))
+    rm(joinpath(pwd(), "tmp"), recursive=true, force=true)
+
+    # Same but fit initial condition as well
+    out = fit(data, time, DiffEqFit(remake(prob, p=[1.4, 1.1], u0=0.8), [1.4, 1.1, 0.8], (prob, p, name) -> remake(prob, p=p[1:2], u0=p[3])); plot_directory="tmp")
+    @test ncol(out) == 2
+    @test nrow(out) == 3
+    @test out[!, "plate_01_a1"] ≈ [1.5, 1.0, 1.0] atol=1e-2
+    @test out[!, "plate_01_a2"] ≈ [0.8, 0.9, 1.0] atol=1e-2
+    @test isfile(joinpath(pwd(), "tmp", "DiffEqFit_plate_01_a1.png"))
+    @test isfile(joinpath(pwd(), "tmp", "DiffEqFit_plate_01_a2.png"))
+    rm(joinpath(pwd(), "tmp"), recursive=true, force=true)
+
+    function f(du, u, p, t)
+        du[1] = -p[1] * u[1] + p[2] * u[2] ^ 2
+        du[2] = -p[1] * u[2] + p[3] * u[1] ^ 2
+    end
+    prob = ODEProblem(f, [2.0, 0.2], (0.0, 5.0), [1.5, 1.0, 0.75])
+    time = DataFrame(plate_01_time=collect(0.0:0.1:5.0) .* 60000)
+    sol1 = solve(prob, Tsit5(), saveat=time[!, "plate_01_time"] ./ 60000)
+    sol2 = solve(remake(prob, p=[1.2, 0.9, 1.0]), Tsit5(), saveat=time[!, "plate_01_time"] ./ 60000)
+    data = DataFrame(plate_01_a1=sol1[2, :], plate_01_a2=sol2[2, :])
+    out = fit(data, time, DiffEqFit(remake(prob, p=[1.3, 1.1, 0.9]), [1.3, 1.1, 0.9], (prob, p, name) -> remake(prob, p=p); save_index=2); plot_directory="tmp")
+    @test ncol(out) == 2
+    @test nrow(out) == 3
+    @test out[!, "plate_01_a1"] ≈ [1.5, 1.0, 0.75] atol=1e-2
+    @test out[!, "plate_01_a2"] ≈ [1.2, 0.9, 1.0] atol=1e-2
+    @test isfile(joinpath(pwd(), "tmp", "DiffEqFit_plate_01_a1.png"))
+    @test isfile(joinpath(pwd(), "tmp", "DiffEqFit_plate_01_a2.png"))
+    rm(joinpath(pwd(), "tmp"), recursive=true, force=true)
+
+    # Same but fit initial condition as well
+    out = fit(data, time, DiffEqFit(remake(prob, p=[1.3, 1.1, 0.9], u0=[2.0, 0.1]), [1.3, 1.1, 0.9, 0.1], (prob, p, name) -> remake(prob, p=p[1:3], u0=[2.0, p[4]]); save_index=2); plot_directory="tmp")
+    @test ncol(out) == 2
+    @test nrow(out) == 4
+    @test out[!, "plate_01_a1"] ≈ [1.5, 1.0, 0.75, 0.2] atol=1e-2
+    @test out[!, "plate_01_a2"] ≈ [1.2, 0.9, 1.0, 0.2] atol=1e-2
+    @test isfile(joinpath(pwd(), "tmp", "DiffEqFit_plate_01_a1.png"))
+    @test isfile(joinpath(pwd(), "tmp", "DiffEqFit_plate_01_a2.png"))
+    rm(joinpath(pwd(), "tmp"), recursive=true, force=true)
+end
+
+@testitem "fitting quantification" begin
+    println("fitting quantification")
+    using DataFrames, CSV
+
+    data = read("inputs/clearissa/tmsd", GenericTabular())[1]
+    tmsd = data["tmsd"]
+    rename!(tmsd, Dict(i => "plate_01_$(lowercase(i))" for i in names(tmsd)))
+    time_col = tmsd[!, ["plate_01_time"]]
+    data_fl = tmsd[!, Longwing.expand_groups("plate_01_a[1:12], plate_01_b[1:6]")]
+    positive_controls = tmsd[!, Longwing.expand_groups("plate_01_b[8:11]")]
+    blank = tmsd[!, ["plate_01_b12"]]
+
+    t = TMSD(
+        blank=blank,
+        positive_controls=positive_controls,
+        init_time=(0.0, 20.0),
+        saturation_time=(2589.0, 2605.0), # Results are made with nuking time of 2605, but Clearissa rounds to nearest timepoint
+        positive_control_concentrations=Dict("plate_01_b8" => 5.0, "plate_01_b9" => 10.0, "plate_01_b10" => 15.0, "plate_01_b11" => 20.0)
+    )
+    calibrated_df = quantification(data_fl, time_col, t)
+    a = fit(calibrated_df, time_col, (26.0, 300.0), t; plot_directory="tmp1")
+    @test a[!, "plate_01_a3"] ≈ [0.005526440163678723, 2.7996781448671797]
+    @test a[!, "plate_01_b5"] ≈ [0.005058724455360717, 5.803196110287288]
+    @test isfile(joinpath(pwd(), "tmp1", "DiffEqFit_plate_01_a1.png"))
+    @test isfile(joinpath(pwd(), "tmp1", "DiffEqFit_plate_01_a2.png"))
+    rm("tmp1", force=true, recursive=true)
+
+    data = read("inputs/clearissa/hmsd", GenericTabular())[1]
+    hmsd = data["hmsd"]
+    rename!(hmsd, Dict(i => "plate_01_$(lowercase(i))" for i in names(hmsd)))
+    time_col = hmsd[!, ["plate_01_time"]]
+    data_fl = hmsd[!, Longwing.expand_groups("plate_01_e[2:12], plate_01_f[1:6]")]
+    positive_controls = hmsd[!, Longwing.expand_groups("plate_01_f[8:11]")]
+    blank = hmsd[!, ["plate_01_f12"]]
+    donor_reference = hmsd[!, ["plate_01_e1"]]
+
+    t = HMSD(
+        blank=blank,
+        positive_controls=positive_controls,
+        reference=donor_reference,
+        init_time=(0.0, 40.0),
+        positive_control_concentrations=Dict("plate_01_f8" => 5.0, "plate_01_f9" => 10.0, "plate_01_f10" => 15.0, "plate_01_f11" => 20.0),
+        concentration_reference=10.0
+    )
+    calibrated_df = quantification(data_fl, time_col, t)
+    @test_throws "Saturation time" fit(calibrated_df, time_col, (40.0, 2000.0), t; plot_directory="tmp2")
+    a = fit(calibrated_df, time_col, (44.0, 300.0), t; saturation_time = (500.0, 1000.0), plot_directory="tmp2")
+    @test a[!, "plate_01_e6"] ≈ [0.004969640859094812, 10.311127494077954]
+    @test a[!, "plate_01_f3"] ≈ [0.015795482648173643, 4.734306385737316]
+    @test isfile(joinpath(pwd(), "tmp2", "DiffEqFit_plate_01_e2.png"))
+    @test isfile(joinpath(pwd(), "tmp2", "DiffEqFit_plate_01_e3.png"))
+    rm("tmp2", force=true, recursive=true)
+
+    data = read("inputs/clearissa/internal_tmsd", GenericTabular())[1]
+    internal_tmsd = data["internal_tmsd"]
+    rename!(internal_tmsd, Dict(i => "plate_01_$(lowercase(i))" for i in names(internal_tmsd)))
+    time_col = internal_tmsd[!, ["plate_01_time"]]
+    data_fl = internal_tmsd[!, Longwing.expand_groups("plate_01_b[8:12], plate_01_c[1:12]")]
+    positive_controls = internal_tmsd[!, Longwing.expand_groups("plate_01_g[1:4]")]
+    blank = internal_tmsd[!, ["plate_01_g5"]]
+    negative_controls = internal_tmsd[!, ["plate_01_b7"]]
+
+    t = InternalTMSD(
+        blank=blank,
+        positive_controls=positive_controls,
+        negative_controls=negative_controls,
+        init_time=(0.0, 40.0),
+        saturation_time=(3386.0, 3401.1),
+        stable_neg_time=(100.0, 120.0),
+        positive_control_concentrations=Dict("plate_01_g1" => 5.0, "plate_01_g2" => 10.0, "plate_01_g3" => 15.0, "plate_01_g4" => 20.0),
+        trigger_time=44.0)
+    calibrated_df = quantification(data_fl, time_col, t)
+    a = fit(calibrated_df, time_col, (45.0, 300.0), t; plot_directory="tmp3")
+    @test a[!, "plate_01_b8"] ≈ [0.0037783995286103456, 1.7178445349481501]
+    @test a[!, "plate_01_c9"] ≈ [0.0033674467053916605, 3.3041401830356594]
+    @test isfile(joinpath(pwd(), "tmp3", "DiffEqFit_plate_01_b8.png"))
+    @test isfile(joinpath(pwd(), "tmp3", "DiffEqFit_plate_01_b9.png"))
+    rm("tmp3", force=true, recursive=true)
+end
