@@ -12,6 +12,21 @@ using DiffEqCallbacks
 abstract type AbstractFittingMethod <: AbstractPlateReaderMethod end
 
 """
+    FunctionFit(model::Function, initial_params::Vector{Float64};
+        lower_bounds=nothing, upper_bounds=nothing)
+    FunctionFit(; model::Function, initial_params::Vector{Float64},
+        lower_bounds=nothing, upper_bounds=nothing)
+
+Fit a function to timeseries data.
+
+# Arguments
+- `model`: The function to fit. Should be of the form `model(parameters, time)` where `time`
+    is in minutes.
+- `initial_params`: The initial parameters for starting the fitting.
+- `lower_bounds`: The lower bounds for the parameters. Use `nothing` for no lower bounds, or
+    a vector of the same length as `initial_params`.
+- `upper_bounds`: The upper bounds for the parameters. Use `nothing` for no upper bounds, or
+    a vector of the same length as `initial_params`.
 
 """
 struct FunctionFit <: AbstractFittingMethod
@@ -30,9 +45,27 @@ function FunctionFit(; model::Function, initial_params::Vector{Float64}, lower_b
 end
 
 """
+    fit(data::DataFrame, time::DataFrame, fit_method; plot_directory=nothing)
+    fit(data::DataFrame, time::DataFrame, fit_window::Tuple{Float64, Float64},
+        fit_method::Union{TMSD, HMSD, InternalTMSD};
+        saturation_time=nothing, plot_directory=nothing)
 
+Fit a model to timeseries data as specified by `fit_method`.
+
+# Arguments
+- `data`: A DataFrame containing the timeseries data to fit. Each column should correspond
+    to a different well or sample.
+- `time`: A DataFrame containing the time points corresponding to the data. Should have a
+    single column with time in milliseconds.
+- `fit_method`: An instance of a fitting method, such as `FunctionFit` or `DiffEqFit`,
+    specifying the model and fitting parameters. You can also provide some of the
+    `quantification` methods, such as `TMSD`, `HMSD`, or `InternalTMSD`, which will be
+    converted to a suitable `DiffEqFit` for inferring the mass action production rate (and
+    fitted initial concentration) as used by Clearissa.
+- `plot_directory`: Optional. If provided, plots of the fits will be saved to this
+    directory.
 """
-function StatsBase.fit(data, time, fit_method::FunctionFit; plot_directory=nothing)
+function fit(data, time, fit_method::FunctionFit; plot_directory=nothing)
     plot_directory = process_plot_directory(plot_directory)
     # Rescale time from ms to minutes
     time = time[!, 1] ./ 60000
@@ -58,7 +91,24 @@ function StatsBase.fit(data, time, fit_method::FunctionFit; plot_directory=nothi
 end
 
 """
-Fit to each well individually
+    DiffEqFit(model, initial_guess, prob_generator;
+        lower_bounds=nothing, upper_bounds=nothing, solve_args=NamedTuple(), save_index=1)
+
+Fit a differential equation model to timeseries data.
+
+# Arguments
+- `model`: An `ODEProblem` representing the differential equation model to fit.
+- `initial_guess`: An initial parameter guess for the fitting. Can be a vector of floats or
+    a dictionary mapping well names to vectors of floats.
+- `prob_generator`: A function that generates a new `ODEProblem` given the model and
+    parameters. Should have the signature `prob_generator(prob, p, name)`.
+- `lower_bounds`: Optional lower bounds for the parameters. Use `nothing` for no lower
+    bounds, or a vector of the same length as `initial_guess`.
+- `upper_bounds`: Optional upper bounds for the parameters. Use `nothing` for no upper
+    bounds, or a vector of the same length as `initial_guess`.
+- `solve_args`: A named tuple of additional arguments to pass to the ODE solver.
+- `save_index`: The index of the ODE state vector that corresponds to the observable being
+    fitted. Defaults to 1.
 """
 struct DiffEqFit <: AbstractFittingMethod
     model::ODEProblem
@@ -91,7 +141,7 @@ function DiffEqFit(;
     return DiffEqFit(model, initial_guess, prob_generator, lower_bounds, upper_bounds, solve_args, save_index)
 end
 
-function StatsBase.fit(data, time, fit_method::DiffEqFit; plot_directory=nothing)
+function fit(data, time, fit_method::FunctionFit; plot_directory=nothing)
     plot_directory = process_plot_directory(plot_directory)
     time = time[!, 1] ./ 60000
     out = DataFrame()
@@ -120,8 +170,7 @@ function StatsBase.fit(data, time, fit_method::DiffEqFit; plot_directory=nothing
     return out
 end
 
-# TODO mention that both parameters are returned in this case
-function StatsBase.fit(data, time, fit_window, fit_method::Union{TMSD, HMSD, InternalTMSD}; saturation_time = nothing, plot_directory=nothing)
+function fit(data, time, fit_window, fit_method::Union{TMSD, HMSD, InternalTMSD}; saturation_time = nothing, plot_directory=nothing)
     # Find Z_0 as average over saturation phase
     if fit_method isa HMSD && isnothing(saturation_time)
         error("Saturation time must be provided for HMSD fitting.")

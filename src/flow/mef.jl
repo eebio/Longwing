@@ -26,7 +26,7 @@ function cluster(data, method; plot_directory = nothing)
     if !isnothing(plot_directory)
         datarange = maximum(data) - minimum(data)
         # Check for 1 very large bin
-        h = fit(Histogram, data[:, 1], range(minimum(data) - datarange/500, stop=maximum(data) + datarange/500, length=500))
+        h = StatsBase.fit(Histogram, data[:, 1], range(minimum(data) - datarange/500, stop=maximum(data) + datarange/500, length=500))
         sorted_weights = sort(h.weights, rev=true)
         if sorted_weights[1] > 2 * sorted_weights[2]
             ylims = (0, sorted_weights[2] * 1.5)
