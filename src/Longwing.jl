@@ -39,6 +39,9 @@ export TimeseriesBlank, SmoothedTimeseriesBlank, MeanBlank, MinBlank, MinData, S
 export quantification
 export TMSD, HMSD, InternalTMSD, RelativeFluorescence
 
+export fit
+export FunctionFit, DiffEqFit
+
 export gate, event_count, gated_proportion
 export HighLowGate, RectangleGate, QuadrantGate, PolygonGate, EllipseGate
 export and, or, not
@@ -51,7 +54,7 @@ export transform, untransform, Transform
 export Log, Log10, Log2, Log1p, Arcsinh, Linear, Logicle, Hyperlog, Bound, Identity
 
 export AbstractLongwingMethod, AbstractPlateReaderMethod
-export AbstractGrowthRateMethod
+export AbstractGrowthRateMethod, AbstractFittingMethod
 export AbstractLongwingDataType, AbstractPlateReader
 export LongwingData, FlowCytometryData, BioTek, SpectraMax, Tecan, GenericTabular, BMG
 export summary
