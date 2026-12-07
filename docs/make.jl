@@ -15,6 +15,7 @@ PAGES = [
         "plate_readers/fluorescence.md",
         "plate_readers/smoothing.md",
         "plate_readers/quantification.md",
+        "plate_readers/fitting.md",
         "plate_readers/compatibility.md",
         "plate_readers/other_functions.md",
     ],

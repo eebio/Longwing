@@ -46,8 +46,8 @@ end
 
 """
     fit(data::DataFrame, time::DataFrame, fit_method; plot_directory=nothing)
-    fit(data::DataFrame, time::DataFrame, fit_window::Tuple{Float64, Float64},
-        fit_method::Union{TMSD, HMSD, InternalTMSD};
+    fit(data::DataFrame, time::DataFrame, fit_window,
+    fit_method::Union{TMSD, HMSD, InternalTMSD};
         saturation_time=nothing, plot_directory=nothing)
 
 Fit a model to timeseries data as specified by `fit_method`.
@@ -55,13 +55,17 @@ Fit a model to timeseries data as specified by `fit_method`.
 # Arguments
 - `data`: A DataFrame containing the timeseries data to fit. Each column should correspond
     to a different well or sample.
-- `time`: A DataFrame containing the time points corresponding to the data. Should have a
-    single column with time in milliseconds.
+- `time`: A DataFrame containing the time points corresponding to the data.
 - `fit_method`: An instance of a fitting method, such as `FunctionFit` or `DiffEqFit`,
     specifying the model and fitting parameters. You can also provide some of the
     `quantification` methods, such as `TMSD`, `HMSD`, or `InternalTMSD`, which will be
     converted to a suitable `DiffEqFit` for inferring the mass action production rate (and
-    fitted initial concentration) as used by Clearissa.
+    fitted initial concentration) as used by Clearissa. For HMSD specifically, you must
+    provide a `saturation_time` keyword argument which will be used to infer the initial
+    substrate complex concentration.
+- `fit_window`: A tuple specifying the time window (in minutes) over which to fit the
+    model. Only data within this time window will be used for fitting. Only applicable when
+    using `TMSD`, `HMSD`, or `InternalTMSD` as the `fit_method`.
 - `plot_directory`: Optional. If provided, plots of the fits will be saved to this
     directory.
 """
