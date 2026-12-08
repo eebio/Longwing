@@ -700,8 +700,8 @@ end
     rm.(["inputs/pr_folder.pdf", "inputs/pr_folder_OD.csv", "inputs/pr_folder_flo.csv"])
 
     # Error checking
-    @test_throws "File type" summarise("biotek-summarise.csv")
-    @test_throws "Unsupported" summarise("inputs/unknown.txt"; type="unknown")
+    @test_throws "File type" Longwing.summary("biotek-summarise.csv")
+    @test_throws "Unsupported" Longwing.summary("inputs/unknown.txt"; type="unknown")
 end
 
 @testitem "issue 34" setup=[environment_path] begin

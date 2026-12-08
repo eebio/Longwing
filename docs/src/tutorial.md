@@ -25,26 +25,26 @@ This tutorial will walk you through the complete workflow of processing experime
 
 You can download the plate reader data from [this link](https://github.com/eebio/longwing/raw/refs/heads/main/test/inputs/tecan-data.xlsx).
 
-## Step 1: Explore your data with lw summarise
+## Step 1: Explore your data with lw summary
 
-First, let's examine our dataset using the command line interface. We can use `lw summarise` on any Longwing Data Standard compatible data file (`.fcs`, `.lw`, raw plate reader, etc.).
+First, let's examine our dataset using the command line interface. We can use `lw summary` on any Longwing Data Standard compatible data file (`.fcs`, `.lw`, raw plate reader, etc.).
 
-To view the help guide for `lw summarise`, you can use `lw summarise -h`.
+To view the help guide for `lw summary`, you can use `lw summary -h`.
 
 ```@docs; canonical=false
-Longwing.summarise
+Longwing.summary
 ```
 
 Our plate reader data is from a Tecan machine, and we want to generate plots of the data to see if it looks like we expect, so we specify the `--type` option as `tecan` and add the `--plot` flag.
 
 ```bash
-lw summarise tecan-data.xlsx --type tecan --plot
+lw summary tecan-data.xlsx --type tecan --plot
 ```
 
 !!! tip "Short options"
     You can also use short options for all the lw commands. In place of `‑‑type`, you can use `‑t`, similarly with `‑‑plot` and `‑p`. The following are all valid ways of specifying the type option: `‑ttecan`, `‑t=tecan`, `‑t tecan`, `‑‑type tecan`, `‑‑type=tecan` (but not `‑‑typetecan`).
 
-Running `lw summarise` gives us some summary information about the channels available in the data, time ranges, number of wells/samples, etc. which is all printed to the terminal.
+Running `lw summary` gives us some summary information about the channels available in the data, time ranges, number of wells/samples, etc. which is all printed to the terminal.
 
 Since we used `--plot` (or `-p`), we now have a `tecan-data.xlsx.pdf` file with a few different plots of our data. Lets have a look at the `OD_600` channel, on a linear scale.
 
@@ -90,7 +90,7 @@ The **Type** column defines whether the data is `plate reader` or `flow` and how
 
 The **Data Location** column gives the full filepath to the data. What you put here depends on where you saved the file **tecan-data.xlsx**.
 
-The **Channels** column identifies the specific channels that you would like to save in the Longwing file. If left blank, then all will be saved. Since we are only looking at growth rate here, we will only record the 600nm OD channel (called `OD_600`, as shown with `lw summarise`).
+The **Channels** column identifies the specific channels that you would like to save in the Longwing file. If left blank, then all will be saved. Since we are only looking at growth rate here, we will only record the 600nm OD channel (called `OD_600`, as shown with `lw summary`).
 
 The **Plate Reader Brand** identifies the format the data will be in. Available options are: `spectramax`, `biotek`, `bmg`, `tecan`, and `generic`. Leave it blank for flow cytometry data. This is `tecan` for us.
 
@@ -125,7 +125,7 @@ Here, we use the compressed format so that:
 * all wells on the right (A through H, column 12) are groups as `controls`,
 * the remaining wells (A through H, columns 2 through 11) are split into two groups (rows A, B, C and D as `low_flus`, and E, F, G and H as `high_flus`).
 
-We also need to make sure we don't include well B12 in the control group, based on our preliminany look at the data with `lw summarise`.
+We also need to make sure we don't include well B12 in the control group, based on our preliminany look at the data with `lw summary`.
 
 ![alt text](assets/groups.png)
 
@@ -211,7 +211,7 @@ If you want to learn more about Longwing and the Longwing Data Standard, you can
 
 * [Plate Readers](@ref plate_reader) to learn about the functionality and different methods available for working with plate reader data, like `TimeseriesBlank()` and `Logistic()` used here.
 * [Flow Cytometry](@ref flow_cytometry) to learn about the calibration and gating methods available for working with flow cytometry data.
-* [Command Line Interface](@ref) to learn about all the features of the command line interface (`lw summarise`, `lw translate`, etc.).
+* [Command Line Interface](@ref) to learn about all the features of the command line interface (`lw summary`, `lw translate`, etc.).
 * [Data Format](@ref) to learn about how `.lw` files are structured and the Longwing Data Standard.
 * [Excel Interface](@ref) to learn more details about how the Excel template file works and its format.
 

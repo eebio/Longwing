@@ -1,13 +1,13 @@
 # Command Line Interface
 
-The command line interface allows you to interact with, create and edit `.lw` files. The functions are documented here and can also be seen by using `lw -h`. The help for each function can be seen by using `lw summarise -h` or `lw template -h` for example.
+The command line interface allows you to interact with, create and edit `.lw` files. The functions are documented here and can also be seen by using `lw -h`. The help for each function can be seen by using `lw summary -h` or `lw template -h` for example.
 
-## summarise
+## summary
 
-A typcial working begins with `lw summarise`, which lets you view your raw data. This can be helpful for decisions such as detecting contamination in blank wells, gating, etc.
+A typcial working begins with `lw summary`, which lets you view your raw data. This can be helpful for decisions such as detecting contamination in blank wells, gating, etc.
 
 ```@docs; canonical=false
-Longwing.summarise
+Longwing.summary
 ```
 
 ## template

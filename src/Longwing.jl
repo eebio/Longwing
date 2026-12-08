@@ -14,12 +14,12 @@ include("lw_files.jl")
 include("main.jl")
 include("plate_readers/main.jl")
 include("flow/main.jl")
-include("summarise.jl")
+include("summary.jl")
 include("views.jl")
 include("interactive/main.jl")
 
 export read_longwing, lw_zones, read_data, write_longwing
-export template, translate, views, summarise, untranslate
+export template, translate, views, summary, untranslate
 
 export growth_rate, doubling_time, lag_time, max_od, time_to_max_growth, od_at_max_growth
 export MovingWindow, FiniteDiff, Endpoints, LinearOnLog, ExpandingWindow
@@ -134,7 +134,7 @@ Produce a template excel file for data entry into the Longwing Data Standard.
 end
 
 """
-    lw summarise
+    lw summary
 
 Summarise a data file (.lw, plate reader, .fcs, etc.).
 
@@ -153,7 +153,7 @@ Summarise a data file (.lw, plate reader, .fcs, etc.).
 - `-p, --plot`: Produce plots of the data. Not available for `--type=longwing`.
 - `-c, --csv`: Save the data as CSV files. Not available for `--type=longwing`.
 """
-@cast function summarise(file; type="auto", plot::Bool=false, csv::Bool=false)
+@cast function summary(file::String; type="auto", plot::Bool=false, csv::Bool=false)
     # If type=="auto", attempt to infer from file extension
     if type == "auto"
         ext = splitext(file)[end]
