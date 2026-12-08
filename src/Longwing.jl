@@ -54,7 +54,6 @@ export AbstractLongwingMethod, AbstractPlateReaderMethod
 export AbstractGrowthRateMethod
 export AbstractLongwingDataType, AbstractPlateReader
 export LongwingData, FlowCytometryData, BioTek, SpectraMax, Tecan, GenericTabular, BMG
-export summary
 
 using Statistics: median
 export median
@@ -170,19 +169,19 @@ Summarise a data file (.lw, plate reader, .fcs, etc.).
         end
     end
     if lowercase(type) == "longwing"
-        summary(file, LongwingData(); plot=plot)
+        _summary(file, LongwingData(); plot=plot)
     elseif lowercase(type) == "fcs"
-        summary(file, FlowCytometryData(); plot=plot, csv=csv)
+        _summary(file, FlowCytometryData(); plot=plot, csv=csv)
     elseif lowercase(type) == "spectramax"
-        summary(file, SpectraMax(); plot=plot, csv=csv)
+        _summary(file, SpectraMax(); plot=plot, csv=csv)
     elseif lowercase(type) == "biotek"
-        summary(file, BioTek(); plot=plot, csv=csv)
+        _summary(file, BioTek(); plot=plot, csv=csv)
     elseif lowercase(type) == "tecan"
-        summary(file, Tecan(); plot=plot, csv=csv)
+        _summary(file, Tecan(); plot=plot, csv=csv)
     elseif lowercase(type) == "bmg"
-        summary(file, BMG(); plot=plot, csv=csv)
+        _summary(file, BMG(); plot=plot, csv=csv)
     elseif lowercase(type) == "generic"
-        summary(file, GenericTabular(); plot=plot, csv=csv)
+        _summary(file, GenericTabular(); plot=plot, csv=csv)
     else
         error("Unsupported file type: $type.")
     end
