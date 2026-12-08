@@ -145,7 +145,7 @@ function DiffEqFit(;
     return DiffEqFit(model, initial_guess, prob_generator, lower_bounds, upper_bounds, solve_args, save_index)
 end
 
-function fit(data, time, fit_method::FunctionFit; plot_directory=nothing)
+function fit(data, time, fit_method::DiffEqFit; plot_directory=nothing)
     plot_directory = process_plot_directory(plot_directory)
     time = time[!, 1] ./ 60000
     out = DataFrame()
