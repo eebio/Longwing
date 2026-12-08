@@ -388,9 +388,11 @@ function process_groups_of_groups!(groups)
     while true
         complete = true
         for i in eachrow(groups)
-            if any(occursin.(keys(mapping), i.Samples))
+            samples = strip.(split(i.Samples, r",(?![^\[]*\])"))
+            expanded_samples = [get(mapping, sample, sample) for sample in samples]
+            if expanded_samples != samples
                 complete = false
-                i.Samples = replace(i.Samples, mapping...)
+                i.Samples = join(expanded_samples, ", ")
             end
         end
         if complete
