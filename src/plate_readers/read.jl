@@ -240,7 +240,13 @@ function Base.read(file::AbstractString, ::SpectraMax; channels = nothing)
         tmp = split(data[i][1], "\t")
         tmp = [strip(t) for t in tmp if !isempty(strip(t))]
         type = tmp[6]
-        channel = type == "Fluorescence" ? tmp[14] * "_" * tmp[18] : tmp[13]
+        if type == "Fluorescence"
+            channel = tmp[14] * "_" * tmp[18]
+        elseif type == "Luminescence"
+            channel = "Lumin"
+        else
+            channel = tmp[13]
+        end
         push!(all_channels, (channel, type))
     end
     # Process possible duplicate channel names

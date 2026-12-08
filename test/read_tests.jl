@@ -783,3 +783,17 @@ end
     @test_throws "Invalid well syntax in group expansion" Longwing.expand_groups("plate_01_a[1:12], plate_01_b[1:12], plate_01_[1:12]")
     @test_throws "Invalid well syntax in group expansion" Longwing.expand_groups("plate_01_a[1:12, 13, a]")
 end
+
+@testitem "luminescence data" begin
+    d, _ = read("inputs/lumin-spectramax.txt", SpectraMax())
+    @test haskey(d, "Lumin")
+    @test d["Lumin"][!, "A1"] == [1.0, 1.0, 3.0, 0.0]
+    @test d["Lumin"][!, "B3"] == [2.0, 1.0, 1.0, 0.0]
+    @test d["Lumin"][!, "temperature"] == [18.0, 18.0, 18.0, 18.5]
+
+    d, _ = read("inputs/lumin-bmg.csv", BMG())
+    @test haskey(d, "LUM_Full_Signal")
+    @test d["LUM_Full_Signal"][!, "A1"] == [28, 31, 26]
+    @test d["LUM_Full_Signal"][!, "B3"] == [25, 21, 26]
+    @test all(ismissing.(d["LUM_Full_Signal"][!, "temperature"]))
+end
