@@ -1,18 +1,18 @@
 # Getting Started with Longwing
 
-This tutorial will walk you through the complete workflow of processing experimental data with Longwing and the Longwing Data Standard, from initial data exploration to calculating doubling times, with data split into different groups (controls, high fluorescence and low fluorescence). We'll use some sample plate reader data (that you can download to follow along).
+This tutorial will walk you through the complete workflow of processing experimental data with the *Longwing Compiler*, from initial data exploration to calculating doubling times, with data split into different groups (controls, high fluorescence and low fluorescence). We'll use some sample plate reader data (that you can download to follow along).
 
 ## Prerequisites
 
 !!! note "For Windows users"
-    For Windows users, this tutorial assumes you are using PowerShell, although this is not required to use Longwing.
+    For Windows users, this tutorial assumes you are using PowerShell, although this is not required to use the *Longwing Compiler*.
 
-### Installing Longwing
+### Installing the *Longwing Compiler*
 
 1. [Download the source code](https://github.com/eebio/longwing/archive/refs/heads/main.zip) and unzip it.
 2. [Download Julia](https://julialang.org/) if you don’t already have it installed.
 3. Run `julia --project -e 'using Pkg; Pkg.precompile(); Pkg.build()'` from the root directory of the repository (i.e. `/where/you/saved/source/code/Longwing-main`). If it fails, try running it a second time.
-4. You can test if its working by running `lw template -h`, if you see some documentation appear, Longwing is successfully installed.
+4. You can test if its working by running `lw template -h`, if you see some documentation appear, the *Longwing Compiler* is successfully installed.
 5. If you instead see an error `command not found: lw`, you may need to add `~/.julia/bin` to your PATH.
 
 !!! tip "Adding ~/.julia/bin to your path"
@@ -27,7 +27,7 @@ You can download the plate reader data from [this link](https://github.com/eebio
 
 ## Step 1: Explore your data with lw summarise
 
-First, let's examine our dataset using the command line interface. We can use `lw summarise` on any Longwing Data Standard compatible data file (`.fcs`, `.lw`, raw plate reader, etc.).
+First, let's examine our dataset using the command line interface. We can use `lw summarise` on any *Longwing Compiler* compatible file (`.fcs`, `.lw`, raw plate reader, etc.).
 
 To view the help guide for `lw summarise`, you can use `lw summarise -h`.
 
@@ -54,7 +54,7 @@ After looking over our data, it's clear that the cells in the B12 well have fail
 
 ## Step 2: Begin the analysis with lw template
 
-Now that we know our data is good, we can begin analysing it. To do this, we need to create an Longwing template file using, you guessed it, `lw template`.
+Now that we know our data is good, we can begin analysing it. To do this, we need to create a Longwing template file using, you guessed it, `lw template`.
 
 You can look at the help guide for `lw template` by running `lw template -h`. You'll see we can optionally specify a filepath for the template file (which will be a .xlsx file).
 
@@ -66,7 +66,7 @@ Longwing.template
 lw template --output-path template.xlsx
 ```
 
-This creates an Excel file called `template.xlsx` where we can provide Longwing with information about your data, like file locations and machine types.
+This creates an Excel file called `template.xlsx` where we can provide the *Longwing Compiler* with information about your data, like file locations and machine types.
 
 !!! tip "Required vs optional"
     You might see in `lw template -h` that `--output-path` has a default behaviour. If you don't specify an output filepath, it will add the template file as `template.xlsx` in the current directory. So we could have used `lw template` (with no other options) to get the template file.
@@ -82,7 +82,7 @@ The template is split up into five sheets of information to fill out.
 The first sheet to fill out is the **Samples** sheet. This is where you describe the location and type of your data files.
 
 !!! note "Data formats"
-    Longwing allows you to import raw machine outputs for plate readers and flow cytometers, so you don't need to edit the raw data to put it into a compatible format. If you don't have the original files for your plate reader data, we provide another form for [Generic tabular data](@ref).
+    The *Longwing Compiler* allows you to import raw machine outputs for plate readers and flow cytometers, so you don't need to edit the raw data to put it into a compatible format. If you don't have the original files for your plate reader data, we provide another form for [Generic tabular data](@ref).
 
 We only have a single data file we want to analyse, so we will only fill out one row. If we had more data, we could include it here with additional rows.
 
@@ -90,14 +90,14 @@ The **Type** column defines whether the data is `plate reader` or `flow` and how
 
 The **Data Location** column gives the full filepath to the data. What you put here depends on where you saved the file **tecan-data.xlsx**.
 
-The **Channels** column identifies the specific channels that you would like to save in the Longwing file. If left blank, then all will be saved. Since we are only looking at growth rate here, we will only record the 600nm OD channel (called `OD_600`, as shown with `lw summarise`).
+The **Channels** column identifies the specific channels that you would like to save in the *Longwing File*. If left blank, then all will be saved. Since we are only looking at growth rate here, we will only record the 600nm OD channel (called `OD_600`, as shown with `lw summarise`).
 
 The **Plate Reader Brand** identifies the format the data will be in. Available options are: `spectramax`, `biotek`, `bmg`, `tecan`, and `generic`. Leave it blank for flow cytometry data. This is `tecan` for us.
 
 The last few columns control the names of the data variables. Since plate reader data already provides well names we can leave the **Well** column blank. The plate name will default to **plate_0\$PLATE\$**, where **\$PLATE\$** is the value in the **Plate** column (we will put `1` here). Alternatively, you can provide a plate name in the **Name** column.
 
 !!! note "Samples, channels, groups and naming conventions"
-    In the Longwing Data Standard, we refer to the data from a specific well as a sample, accessed under the variable syntax `plate_01_a5`. This includes all channels recorded for well A5 in plate 1. If we want data from a specific channel, as we normally do, we can index it like this: `plate_01_a5.od`. We can also do the same with groups (introduced in Step 3.3): `blanks.od`, returns only the `od` channel data for the `blanks` group of wells.
+    In the *Longwing Data Standard*, we refer to the data from a specific well as a sample, accessed in the *Longwing Compiler* under the variable syntax `plate_01_a5`. This includes all channels recorded for well A5 in plate 1. If we want data from a specific channel, as we normally do, we can index it like this: `plate_01_a5.od`. We can also do the same with groups (introduced in Step 3.3): `blanks.od`, returns only the `od` channel data for the `blanks` group of wells.
 
 ![alt text](assets/samples.png)
 
@@ -135,12 +135,12 @@ On the transformations sheet, you can define the post-processing you want to app
 
 In the example below, we calibrate our groups based on the `blanks` group, then calculate doubling times on each of the calibrated transformations.
 
-More details about some of the inbuilt methods in Longwing and the Longwing Data Standard, like `doubling_time()` can be found in the [Plate Reader](@ref plate_reader) and [Flow Cytometry](@ref flow_cytometry) documentation, for now though, we will just use `TimeseriesBlank()` for calibration and `Logistic()` for growth rate/doubling time calculations.
+More details about some of the inbuilt methods in the *Longwing Compiler*, like `doubling_time()` can be found in the [Plate Reader](@ref plate_reader) and [Flow Cytometry](@ref flow_cytometry) documentation, for now though, we will just use `TimeseriesBlank()` for calibration and `Logistic()` for growth rate/doubling time calculations.
 
 ![alt text](assets/transformations.png)
 
 !!! note "Time data"
-    For plate reader data, time is stored in its own special "well", so it can be accessed using `plate_01_time` (there is also a special well for temperature). It is useful to remember that the recorded times are different for each channel, so we want to use `plate_01_time.od` here. The time data is stored as a number of milliseconds, although Longwing functions typically use inputs and outputs in the standard units of minutes. For flow cytometry data, time is stored as its own channel, rather than a well, so it is accessed as `plate_01_a1.time`.
+    For plate reader data, time is stored in its own special "well", so it can be accessed using `plate_01_time` (there is also a special well for temperature). It is useful to remember that the recorded times are different for each channel, so we want to use `plate_01_time.od` here. The time data is stored as a number of milliseconds, although the *Longwing Compiler* functions typically use inputs and outputs in the standard units of minutes. For flow cytometry data, time is stored as its own channel, rather than a well, so it is accessed as `plate_01_a1.time`.
 
 ### Step 3.5: The Views sheet
 
@@ -155,13 +155,13 @@ In our example, we have a few views named `dt_low`, `dt_high`, and `dt_control`,
 
 ## Step 4: Process the data with lw translate
 
-Now we have filled out our template, we can translate it and our data into a Longwing file with `lw translate`. To see how to do this, lets check out `lw translate -h`.
+Now we have filled out our template, we can translate it and our data into a *Longwing File* with `lw translate`. To see how to do this, lets check out `lw translate -h`.
 
 ```@docs; canonical=false
 Longwing.translate
 ```
 
-We need to provide two arguments to `lw translate`, the completed template file to input and a file path to save the Longwing file output.
+We need to provide two arguments to `lw translate`, the completed template file to input and a file path to save the *Longwing File* output.
 
 ```bash
 lw translate template.xlsx data.lw
@@ -170,10 +170,10 @@ lw translate template.xlsx data.lw
 This will:
 
 * Read all specified data files,
-* Combine results into a single Longwing Data Standards file.
+* Combine results into a single *Longwing Data Standard* compatible file.
 
 !!! note "Transformations are NOT run"
-    When the Longwing file is created, none of the transformations are run. This may mean that you have successfully created the Longwing file, but there are still mistakes or bugs in the transformations and views.
+    When the *Longwing File* is created, none of the transformations are run. This may mean that you have successfully created the *Longwing File*, but there are still mistakes or bugs in the transformations and views.
 
 ## Step 5: Explore the results with lw views
 
@@ -203,16 +203,16 @@ You should now have a file called `dt_control.csv` which contains you doubling t
 1. **Summarise Data Early**: Looking at plots of the data can help identify issues like contaminated wells, that may change how you want to analyse the data.
 2. **Start Small**: Its easy to fill out the template at the start, but this can make it harder to debug the transformations. Try going through, writing a transformation at a time and export it as a view to keep an eye on whats happening.
 3. **Save Excel**: Make sure you save the Excel template before calling `lw translate`. Autosaves are not always enough.
-4. **Remember the order of Longwing operations**: Using `lw translate` will import and check your raw data, and collect groups, but it won't check your transformations and views. If you are getting errors when trying to generate views, this may be due to transformations being incorrectly defined, rather than just your views.
+4. **Remember the order of Longwing operations**: Using `lw translate` will import and check your raw data, and collect groups, but it won't run your transformations and views. If you are getting errors when trying to generate views, this may be due to transformations being incorrectly defined, rather than just your views.
 
 ## Next steps
 
-If you want to learn more about Longwing and the Longwing Data Standard, you can go to:
+If you want to learn more about the *Longwing Compiler* and the *Longwing Data Standard*, you can go to:
 
 * [Plate Readers](@ref plate_reader) to learn about the functionality and different methods available for working with plate reader data, like `TimeseriesBlank()` and `Logistic()` used here.
 * [Flow Cytometry](@ref flow_cytometry) to learn about the calibration and gating methods available for working with flow cytometry data.
 * [Command Line Interface](@ref) to learn about all the features of the command line interface (`lw summarise`, `lw translate`, etc.).
-* [Data Format](@ref) to learn about how `.lw` files are structured and the Longwing Data Standard.
+* [Data Format](@ref) to learn about how *Longwing Files* are structured and the *Longwing Data Standard*.
 * [Excel Interface](@ref) to learn more details about how the Excel template file works and its format.
 
 ## Getting help
