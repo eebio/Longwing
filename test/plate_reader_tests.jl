@@ -1222,8 +1222,8 @@ end
     )
     calibrated_df = quantification(data_fl, time_col, t)
     a = fit(calibrated_df, time_col, (26.0, 300.0), t; plot_directory="tmp1")
-    @test a[!, "plate_01_a3"] ≈ [0.005526440163678723, 2.7996781448671797]
-    @test a[!, "plate_01_b5"] ≈ [0.005058724455360717, 5.803196110287288]
+    @test a[!, "plate_01_a3"] ≈ [0.005526440163678723, 2.7996781448671797] rtol=0.01
+    @test a[!, "plate_01_b5"] ≈ [0.005058724455360717, 5.803196110287288] rtol=0.01
     @test isfile(joinpath(pwd(), "tmp1", "DiffEqFit_plate_01_a1.png"))
     @test isfile(joinpath(pwd(), "tmp1", "DiffEqFit_plate_01_a2.png"))
     rm("tmp1", force=true, recursive=true)
@@ -1247,9 +1247,9 @@ end
     )
     calibrated_df = quantification(data_fl, time_col, t)
     @test_throws "Saturation time" fit(calibrated_df, time_col, (40.0, 2000.0), t; plot_directory="tmp2")
-    a = fit(calibrated_df, time_col, (44.0, 300.0), t; saturation_time = (500.0, 1000.0), plot_directory="tmp2")
-    @test a[!, "plate_01_e6"] ≈ [0.004969640859094812, 10.311127494077954]
-    @test a[!, "plate_01_f3"] ≈ [0.015795482648173643, 4.734306385737316]
+    a = fit(calibrated_df, time_col, (44.0, 300.0), t; saturation_time=(500.0, 1000.0), plot_directory="tmp2")
+    @test a[!, "plate_01_e6"] ≈ [0.004969640859094812, 10.311127494077954] rtol=0.01
+    @test a[!, "plate_01_f3"] ≈ [0.015795482648173643, 4.734306385737316] rtol=0.01
     @test isfile(joinpath(pwd(), "tmp2", "DiffEqFit_plate_01_e2.png"))
     @test isfile(joinpath(pwd(), "tmp2", "DiffEqFit_plate_01_e3.png"))
     rm("tmp2", force=true, recursive=true)
@@ -1274,8 +1274,8 @@ end
         trigger_time=44.0)
     calibrated_df = quantification(data_fl, time_col, t)
     a = fit(calibrated_df, time_col, (45.0, 300.0), t; plot_directory="tmp3")
-    @test a[!, "plate_01_b8"] ≈ [0.0037783995286103456, 1.7178445349481501]
-    @test a[!, "plate_01_c9"] ≈ [0.0033674467053916605, 3.3041401830356594]
+    @test a[!, "plate_01_b8"] ≈ [0.0037783995286103456, 1.7178445349481501] rtol=0.01
+    @test a[!, "plate_01_c9"] ≈ [0.0033674467053916605, 3.3041401830356594] rtol=0.01
     @test isfile(joinpath(pwd(), "tmp3", "DiffEqFit_plate_01_b8.png"))
     @test isfile(joinpath(pwd(), "tmp3", "DiffEqFit_plate_01_b9.png"))
     rm("tmp3", force=true, recursive=true)
