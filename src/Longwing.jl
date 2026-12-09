@@ -14,12 +14,12 @@ include("lw_files.jl")
 include("main.jl")
 include("plate_readers/main.jl")
 include("flow/main.jl")
-include("summarise.jl")
+include("summary.jl")
 include("views.jl")
 include("interactive/main.jl")
 
 export read_longwing, lw_zones, read_data, write_longwing
-export template, translate, views, summarise, untranslate
+export template, translate, views, summary, untranslate
 
 export growth_rate, doubling_time, lag_time, max_od, time_to_max_growth, od_at_max_growth
 export MovingWindow, FiniteDiff, Endpoints, LinearOnLog, ExpandingWindow
@@ -57,7 +57,6 @@ export AbstractLongwingMethod, AbstractPlateReaderMethod
 export AbstractGrowthRateMethod, AbstractFittingMethod
 export AbstractLongwingDataType, AbstractPlateReader
 export LongwingData, FlowCytometryData, BioTek, SpectraMax, Tecan, GenericTabular, BMG
-export summary
 
 using Statistics: median
 export median
@@ -138,7 +137,7 @@ Produce a template excel file for data entry into the Longwing Data Standard.
 end
 
 """
-    lw summarise
+    lw summary
 
 Summarise a data file (.lw, plate reader, .fcs, etc.).
 
@@ -157,7 +156,7 @@ Summarise a data file (.lw, plate reader, .fcs, etc.).
 - `-p, --plot`: Produce plots of the data. Not available for `--type=longwing`.
 - `-c, --csv`: Save the data as CSV files. Not available for `--type=longwing`.
 """
-@cast function summarise(file; type="auto", plot::Bool=false, csv::Bool=false)
+@cast function summary(file::String; type="auto", plot::Bool=false, csv::Bool=false)
     # If type=="auto", attempt to infer from file extension
     if type == "auto"
         ext = splitext(file)[end]
@@ -173,19 +172,19 @@ Summarise a data file (.lw, plate reader, .fcs, etc.).
         end
     end
     if lowercase(type) == "longwing"
-        summary(file, LongwingData(); plot=plot)
+        _summary(file, LongwingData(); plot=plot)
     elseif lowercase(type) == "fcs"
-        summary(file, FlowCytometryData(); plot=plot, csv=csv)
+        _summary(file, FlowCytometryData(); plot=plot, csv=csv)
     elseif lowercase(type) == "spectramax"
-        summary(file, SpectraMax(); plot=plot, csv=csv)
+        _summary(file, SpectraMax(); plot=plot, csv=csv)
     elseif lowercase(type) == "biotek"
-        summary(file, BioTek(); plot=plot, csv=csv)
+        _summary(file, BioTek(); plot=plot, csv=csv)
     elseif lowercase(type) == "tecan"
-        summary(file, Tecan(); plot=plot, csv=csv)
+        _summary(file, Tecan(); plot=plot, csv=csv)
     elseif lowercase(type) == "bmg"
-        summary(file, BMG(); plot=plot, csv=csv)
+        _summary(file, BMG(); plot=plot, csv=csv)
     elseif lowercase(type) == "generic"
-        summary(file, GenericTabular(); plot=plot, csv=csv)
+        _summary(file, GenericTabular(); plot=plot, csv=csv)
     else
         error("Unsupported file type: $type.")
     end

@@ -649,15 +649,15 @@ end
 
 @testitem "summary" begin
     println("summary")
-    summary("inputs/summarise.lw", LongwingData(); plot=true)
+    Longwing._summary("inputs/summarise.lw", LongwingData(); plot=true)
     @test isfile("inputs/summarise.lw.pdf")
     rm("inputs/summarise.lw.pdf")
-    summary("inputs/small.fcs", FlowCytometryData(); plot=true, csv=true)
+    Longwing._summary("inputs/small.fcs", FlowCytometryData(); plot=true, csv=true)
     @test isfile("inputs/small.fcs.pdf")
     @test isfile("inputs/small.fcs.csv")
     rm("inputs/small.fcs.pdf")
     rm("inputs/small.fcs.csv")
-    summary("inputs/spectramax-summarise.txt", SpectraMax(); plot=true, csv=true)
+    Longwing._summary("inputs/spectramax-summarise.txt", SpectraMax(); plot=true, csv=true)
     @test isfile("inputs/spectramax-summarise.txt.pdf")
     @test isfile("inputs/spectramax-summarise.txt_600.csv")
     @test isfile("inputs/spectramax-summarise.txt_700.csv")
@@ -666,7 +666,7 @@ end
         "inputs/spectramax-summarise.txt_600.csv",
         "inputs/spectramax-summarise.txt_700.csv",
         "inputs/spectramax-summarise.txt_535_485.csv"])
-    summary("inputs/biotek-summarise.csv", BioTek(); plot=true, csv=true)
+    Longwing._summary("inputs/biotek-summarise.csv", BioTek(); plot=true, csv=true)
     @test isfile("inputs/biotek-summarise.csv.pdf")
     @test isfile("inputs/biotek-summarise.csv_OD_700.csv")
     @test isfile("inputs/biotek-summarise.csv_OD_600.csv")
@@ -675,7 +675,7 @@ end
         "inputs/biotek-summarise.csv_OD_700.csv",
         "inputs/biotek-summarise.csv_OD_600.csv",
         "inputs/biotek-summarise.csv_GFP_485_530.csv"])
-    summary("inputs/tecan-summarise.xlsx", Tecan(); plot=true, csv=true)
+    Longwing._summary("inputs/tecan-summarise.xlsx", Tecan(); plot=true, csv=true)
     @test isfile("inputs/tecan-summarise.xlsx.pdf")
     @test isfile("inputs/tecan-summarise.xlsx_OD_600.csv")
     @test isfile("inputs/tecan-summarise.xlsx_OD_700.csv")
@@ -684,7 +684,7 @@ end
         "inputs/tecan-summarise.xlsx_OD_600.csv",
         "inputs/tecan-summarise.xlsx_OD_700.csv",
         "inputs/tecan-summarise.xlsx_GFP.csv"])
-    summary("inputs/bmg-summarise.csv", BMG(); plot=true, csv=true)
+    Longwing._summary("inputs/bmg-summarise.csv", BMG(); plot=true, csv=true)
     @test isfile("inputs/bmg-summarise.csv.pdf")
     @test isfile("inputs/bmg-summarise.csv_ABS_600_0_nm.csv")
     @test isfile("inputs/bmg-summarise.csv_ABS_700_0_nm.csv")
@@ -693,15 +693,15 @@ end
         "inputs/bmg-summarise.csv_ABS_600_0_nm.csv",
         "inputs/bmg-summarise.csv_ABS_700_0_nm.csv",
         "inputs/bmg-summarise.csv_FI_YFP_pAN1717.csv"])
-    summary("inputs/pr_folder", GenericTabular(); plot=true, csv=true)
+    Longwing._summary("inputs/pr_folder", GenericTabular(); plot=true, csv=true)
     @test isfile("inputs/pr_folder.pdf")
     @test isfile("inputs/pr_folder_OD.csv")
     @test isfile("inputs/pr_folder_flo.csv")
     rm.(["inputs/pr_folder.pdf", "inputs/pr_folder_OD.csv", "inputs/pr_folder_flo.csv"])
 
     # Error checking
-    @test_throws "File type" summarise("biotek-summarise.csv")
-    @test_throws "Unsupported" summarise("inputs/unknown.txt"; type="unknown")
+    @test_throws "File type" Longwing.summary("biotek-summarise.csv")
+    @test_throws "Unsupported" Longwing.summary("inputs/unknown.txt"; type="unknown")
 end
 
 @testitem "issue 34" setup=[environment_path] begin

@@ -26,7 +26,7 @@ The **Type** defines whether the data is `plate reader` or `flow` to determine h
 
 The **Data Location** gives the full filepath to the data. It should include any filename extensions (like **.xlsx** or **.csv**)
 
-**Channels** identifies the specific channels that you would like to save in the Longwing file. If left blank, then all will be saved. This should be a comma-separated list is multiple channels are to be included. Spaces may be optionally included after the commas. The channel names should be formatted as they are printed by `lw summarise`.
+**Channels** identifies the specific channels that you would like to save in the Longwing file. If left blank, then all will be saved. This should be a comma-separated list is multiple channels are to be included. Spaces may be optionally included after the commas. The channel names should be formatted as they are printed by `lw summary`.
 
 The **Plate brand** identifies the format the data will be in and how it should be parsed. Available options are: `spectramax`, `biotek`, `bmg`, `tecan` and `generic`. Leave it blank for flow cytometry data.
 
