@@ -73,6 +73,8 @@ In the example below, we define a short name for the times from plate 1. Then we
 
 ![alt text](assets/transformations.png)
 
+Additional metadata can be added to each transformation by adding columns after the `Name` and `Equation` columns. Each extra column name is the metadata name, and the value in each row is stored for that transformation. These columns are optional; the `.lw` file always includes a metadata object, using `{}` when there are no extra columns.
+
 ## Views
 
 Finally, the views describe a subset of transformations, groups and samples that you actually want to look at, outside of Longwing. This is typically used for your final post-processed data, but can also be useful for debugging (viewing inputs and outputs from a transformation to make sure it is working as intended).
@@ -80,3 +82,5 @@ Finally, the views describe a subset of transformations, groups and samples that
 In the example below, we have three views named `dt_low`, `dt_high`, and `dt_control`, which uses the doubling times calculated by their corresponding transformations. Instead of using a transformation, we could have also used a group name, or a sample name.
 
 ![alt text](assets/views.png)
+
+Additional metadata can be added to each view by adding columns after the `Name` and `View` columns. Each extra column name is the metadata name, and the value in each row is stored for that view. These columns are optional; the `.lw` file always includes a metadata object, using `{}` when there are no extra columns.

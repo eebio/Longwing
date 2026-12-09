@@ -59,6 +59,11 @@ end
         for key in keys(f["samples"])
             f["samples"][key]["metadata"]["template"]["data_location"] = ""
         end
+        for entries in (f["transformations"], f["views"])
+            @test all(haskey(entry, "metadata") && isempty(entry["metadata"])
+                      for entry in values(entries))
+            foreach(entry -> delete!(entry, "metadata"), values(entries))
+        end
         @test bytes2hex(stable_hash(f; version=4)) == "eb5892b4310f04a6759c9cea4df41df81e8af4f847673608e849d514855d51ec"
 
         run(`$(shell) lw untranslate $(joinpath(dir, "tmp.lw")) $(joinpath(dir, "tmp.xlsx"))`)

@@ -232,8 +232,9 @@ end
     @test issetequal(lw.groups.sample_IDs, [["plate_01_a1", "plate_01_a2"]])
     @test issetequal(lw.groups.metadata, [Dict("autodefined" => "true")])
     @test lw.transformations ==
-        Dict("flow_cyt" => Dict("equation" => "1"))
-    @test lw.views == Dict("flow_cy" => Dict("data" => ["flow_cyt"]))
+        Dict("flow_cyt" => Dict("equation" => "1", "metadata" => Dict()))
+    @test lw.views ==
+        Dict("flow_cy" => Dict("data" => ["flow_cyt"], "metadata" => Dict()))
 end
 
 # Test index_between_vals
