@@ -224,52 +224,65 @@
             }
         }
     },
-}</code></pre><h2 id="Transformations"><a class="docs-heading-anchor" href="#Transformations">Transformations</a><a id="Transformations-1"></a><a class="docs-heading-anchor-permalink" href="#Transformations" title="Permalink"></a></h2><p>Under transformations, we have key-value pairs (the name of the transformation is the key) with a variable called &quot;equation&quot; that stores the transformation as a string.</p><pre><code class="language-json hljs">{
+}</code></pre><h2 id="Transformations"><a class="docs-heading-anchor" href="#Transformations">Transformations</a><a id="Transformations-1"></a><a class="docs-heading-anchor-permalink" href="#Transformations" title="Permalink"></a></h2><p>Under transformations, we have key-value pairs (the name of the transformation is the key) with a variable called &quot;equation&quot; that stores the transformation as a string and a &quot;metadata&quot; object for any additional information. The metadata object is always present, and is empty when there is no additional information.</p><pre><code class="language-json hljs">{
     &quot;transformations&quot;:{
         &quot;flow_sub&quot;:{
-            &quot;equation&quot;:&quot;hcat(first_group.flo,second_group.flo).-mean(third_group.flo)&quot;
+            &quot;equation&quot;:&quot;hcat(first_group.flo,second_group.flo).-mean(third_group.flo)&quot;,
+            &quot;metadata&quot;:{
+                &quot;description&quot;:&quot;Subtract the control&quot;
+            }
         },
         &quot;od_sub&quot;:{
-            &quot;equation&quot;:&quot;hcat(first_group.OD,second_group.OD).-mean(third_group.OD)&quot;
+            &quot;equation&quot;:&quot;hcat(first_group.OD,second_group.OD).-mean(third_group.OD)&quot;,
+            &quot;metadata&quot;:{}
         }
     },
-}</code></pre><h2 id="Views"><a class="docs-heading-anchor" href="#Views">Views</a><a id="Views-1"></a><a class="docs-heading-anchor-permalink" href="#Views" title="Permalink"></a></h2><p>Under views, we have key-value pairs (name of the view is the key) with a variable called &quot;data&quot; that represents an ordered list of groups, transformations, wells, etc. to be included in the view.</p><pre><code class="language-json hljs">{
+}</code></pre><h2 id="Views"><a class="docs-heading-anchor" href="#Views">Views</a><a id="Views-1"></a><a class="docs-heading-anchor-permalink" href="#Views" title="Permalink"></a></h2><p>Under views, we have key-value pairs (name of the view is the key) with a variable called &quot;data&quot; that represents an ordered list of groups, transformations, wells, etc. to be included in the view and a &quot;metadata&quot; object for any additional information. The metadata object is always present, and is empty when there is no additional information.</p><pre><code class="language-json hljs">{
     &quot;views&quot;:{
         &quot;group1&quot;:{
             &quot;data&quot;:[
             &quot;first_group&quot;
-        ]
+            ],
+            &quot;metadata&quot;:{
+                &quot;description&quot;:&quot;Control group&quot;
+            }
         },
         &quot;group2&quot;:{
             &quot;data&quot;:[
             &quot;second_group&quot;
-        ]
+            ],
+            &quot;metadata&quot;:{}
         },
         &quot;group3&quot;:{
             &quot;data&quot;:[
             &quot;third_group&quot;
-        ]
+            ],
+            &quot;metadata&quot;:{}
         },
         &quot;sample&quot;:{
             &quot;data&quot;:[
             &quot;plate_01_time.flo&quot;
-        ]
+            ],
+            &quot;metadata&quot;:{}
         },
         &quot;flowsub&quot;:{
             &quot;data&quot;:[
             &quot;flow_sub&quot;
-        ]
+            ],
+            &quot;metadata&quot;:{}
         },
         &quot;odsub&quot;:{
             &quot;data&quot;:[
             &quot;od_sub&quot;
-        ]
+            ],
+            &quot;metadata&quot;:{}
         },
         &quot;mega&quot;:{
             &quot;data&quot;:[
             &quot;first_group&quot;,
             &quot;second_group&quot;
-        ]
+            ],
+            &quot;metadata&quot;:{}
         }
     }
 }</code></pre><h2 id="Metadata"><a class="docs-heading-anchor" href="#Metadata">Metadata</a><a id="Metadata-1"></a><a class="docs-heading-anchor-permalink" href="#Metadata" title="Permalink"></a></h2><p>In addition to metadata about your samples and groups, Longwing also stores a range of metadata about the <code>.lw</code> file itself. This is to help aid in reproducibility of the analysis. This metadata is generated when the <code>.lw</code> file is created. It may be changed when the <code>.lw</code> file is edited with <code>lw interactive</code>, in which case it will be overridden and the old metadata will be stored in the description. The idea behind including this metadata is so that the versions of the software used to do the analysis (the Longwing version and its dependencies), which is likely to be the same as the version used to generate the <code>.lw</code> file, is recorded as part of the <code>.lw</code> file, which can help to track down changes either in the functionality of Longwing or its dependencies.</p><pre><code class="language-json hljs">&quot;metadata&quot;: {
@@ -287,4 +300,4 @@
     &quot;longwing_version&quot;: &quot;0.4.0&quot;,
     &quot;longwing_data_standard_version&quot;: &quot;0.4.0&quot;,
     &quot;versioninfo&quot;: &quot;...&quot;
-}</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../workflows/">« Workflows</a><a class="docs-footer-nextpage" href="../cli/">Command Line Interface »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Wednesday 9 December 2026 12:42">Wednesday 9 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+}</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../workflows/">« Workflows</a><a class="docs-footer-nextpage" href="../cli/">Command Line Interface »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Wednesday 9 December 2026 13:18">Wednesday 9 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
