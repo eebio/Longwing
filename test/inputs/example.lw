@@ -24671,44 +24671,53 @@
   },
   "transformations": {
     "flow_sub": {
+      "metadata": {},
       "equation": "hcat(first_group.flo,second_group.flo).-mean(eachcol(third_group.flo))"
     },
     "od_sub": {
+      "metadata": {},
       "equation": "hcat(first_group.OD,second_group.OD).-mean(eachcol(third_group.OD))"
     }
   },
   "views": {
     "group1": {
+      "metadata": {},
       "data": [
         "first_group"
       ]
     },
     "group2": {
+      "metadata": {},
       "data": [
         "second_group"
       ]
     },
     "group3": {
+      "metadata": {},
       "data": [
         "third_group"
       ]
     },
     "sample": {
+      "metadata": {},
       "data": [
         "plate_01_time.flo"
       ]
     },
     "flowsub": {
+      "metadata": {},
       "data": [
         "flow_sub"
       ]
     },
     "odsub": {
+      "metadata": {},
       "data": [
         "od_sub"
       ]
     },
     "mega": {
+      "metadata": {},
       "data": [
         "first_group",
         "second_group"
