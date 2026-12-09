@@ -37,7 +37,10 @@ end
 Write the Longwing data to the path `file`.
 """
 function write_longwing(data::OrderedDict, file::AbstractString)
-    JSON.json(file, data; pretty=true)
+    data_to_write = OrderedDict{Any,Any}(data)
+    data_to_write["transformations"] = with_metadata_objects(data["transformations"])
+    data_to_write["views"] = with_metadata_objects(data["views"])
+    JSON.json(file, data_to_write; pretty=true)
     @info "Longwing Data Standard file written to $file"
 end
 
@@ -85,8 +88,8 @@ function Base.convert(::Type{OrderedDict}, data::lw_zones)
     return OrderedDict(
         "samples" => samples,
         "groups" => groups,
-        "transformations" => data.transformations,
-        "views" => data.views,
+        "transformations" => with_metadata_objects(data.transformations),
+        "views" => with_metadata_objects(data.views),
         "metadata" => data.metadata
     )
 end
@@ -122,13 +125,29 @@ function Base.convert(::Type{lw_zones}, ef::Union{OrderedDict, JSON.Object})
                 :(filter(row -> row.name in ef["groups"][i]["sample_IDs"],
                     samples, view=true))) for i in keys(ef["groups"])],
             ["group", "sample_IDs", "metadata", "meta_select"]),
-        transformations=ef["transformations"],
-        views=ef["views"],
+        transformations=with_metadata_objects(ef["transformations"]),
+        views=with_metadata_objects(ef["views"]),
         metadata=ef["metadata"]
     )
     # Add channels to sample names
     lw.samples.name = string.(lw.samples.name, ".", lw.samples.channel)
     return lw
+end
+
+function with_metadata_objects(entries)
+    normalized_entries = OrderedDict()
+    for (name, entry) in entries
+        normalized_entry = OrderedDict{String,Any}()
+        for (key, value) in entry
+            normalized_entry[string(key)] = value
+        end
+        metadata = get(normalized_entry, "metadata", nothing)
+        if metadata === nothing || ismissing(metadata)
+            normalized_entry["metadata"] = Dict{String,Any}()
+        end
+        normalized_entries[name] = normalized_entry
+    end
+    return normalized_entries
 end
 
 function sample_channel_metadata(sample_metadata, channel)
@@ -156,8 +175,8 @@ function untranslate_longwing(input::AbstractString, output::AbstractString)
     sample_rows = untranslate_sample_rows(lw)
     channel_map_rows = untranslate_channel_map_rows(lw)
     group_headers, group_rows = untranslate_group_rows(lw)
-    transformation_rows = untranslate_transformation_rows(lw)
-    view_rows = untranslate_view_rows(lw)
+    transformation_headers, transformation_rows = untranslate_transformation_rows(lw)
+    view_headers, view_rows = untranslate_view_rows(lw)
 
     XLSX.openxlsx(output, mode="rw") do workbook
         write_excel_table!(workbook["Samples"],
@@ -166,9 +185,9 @@ function untranslate_longwing(input::AbstractString, output::AbstractString)
         write_excel_table!(workbook["Channel Map"], ["Channel", "New name"],
             channel_map_rows)
         write_excel_table!(workbook["Groups"], group_headers, group_rows)
-        write_excel_table!(workbook["Transformations"], ["Name", "Equation"],
+        write_excel_table!(workbook["Transformations"], transformation_headers,
             transformation_rows)
-        write_excel_table!(workbook["Views"], ["Name", "View"], view_rows)
+        write_excel_table!(workbook["Views"], view_headers, view_rows)
     end
     @info "Template written to $output"
     return nothing
@@ -257,13 +276,39 @@ function untranslate_group_rows(lw)
 end
 
 function untranslate_transformation_rows(lw)
-    return [[name, transformation["equation"]] for
-            (name, transformation) in lw.transformations]
+    metadata_keys = String[]
+    for transformation in values(lw.transformations)
+        for key in keys(get(transformation, "metadata", Dict()))
+            key = string(key)
+            key in metadata_keys || push!(metadata_keys, key)
+        end
+    end
+    rows = Any[]
+    for (name, transformation) in lw.transformations
+        metadata = get(transformation, "metadata", Dict())
+        row = Any[name, transformation["equation"]]
+        append!(row, [get(metadata, key, missing) for key in metadata_keys])
+        push!(rows, row)
+    end
+    return ["Name", "Equation", metadata_keys...], rows
 end
 
 function untranslate_view_rows(lw)
-    return [[name, join(string.(view["data"]), ", ")] for
-            (name, view) in lw.views]
+    metadata_keys = String[]
+    for view in values(lw.views)
+        for key in keys(get(view, "metadata", Dict()))
+            key = string(key)
+            key in metadata_keys || push!(metadata_keys, key)
+        end
+    end
+    rows = Any[]
+    for (name, view) in lw.views
+        metadata = get(view, "metadata", Dict())
+        row = Any[name, join(string.(view["data"]), ", ")]
+        append!(row, [get(metadata, key, missing) for key in metadata_keys])
+        push!(rows, row)
+    end
+    return ["Name", "View", metadata_keys...], rows
 end
 
 """
@@ -297,14 +342,14 @@ function read_data(file::AbstractString)
     end
     sample_dict = OrderedDict()
     process_groups_of_groups!(groups)
-    group_dict = OrderedDict(i.Name => Dict(
-        "sample_IDs" => lowercase.(expand_groups(i.Samples)),
-        "type" => "experimental",
-        "metadata" => Dict{String,Any}(j => i[j]
-                                       for j in names(i) if !(j in ["Name", "Samples"])))
-                             for i in eachrow(groups)) # Get all the experimental groups.
-    for i in eachrow(groups)
-        group_dict[i.Name]["metadata"]["autodefined"] = "false"
+    group_dict = OrderedDict()
+    for row in eachrow(groups)
+        group = Dict{String,Any}(
+            "sample_IDs" => lowercase.(expand_groups(row.Samples)),
+            "type" => "experimental")
+        group["metadata"] = excel_metadata(row, ["Name", "Samples"])
+        group["metadata"]["autodefined"] = "false"
+        group_dict[row.Name] = group
     end
     @info "Reading $(length(keys(samples))) plates"
     for i in range(1, length(keys(samples)))
@@ -373,13 +418,28 @@ function read_data(file::AbstractString)
             "metadata" => Dict("autodefined" => "true"))
     end
     # Add the transformations
-    trans_dict = OrderedDict(i.Name => "equation" => string(i.Equation) for i in eachrow(trans))
+    trans_dict = OrderedDict()
+    for row in eachrow(trans)
+        transformation = Dict{String,Any}("equation" => string(row.Equation))
+        transformation["metadata"] = excel_metadata(row, ["Name", "Equation"])
+        trans_dict[row.Name] = transformation
+    end
     # Add the views
-    views_dict = OrderedDict(i.Name => "data" => strip.(split(i.View, ",")) for i in eachrow(views))
+    views_dict = OrderedDict()
+    for row in eachrow(views)
+        view = Dict{String,Any}("data" => strip.(split(row.View, ",")))
+        view["metadata"] = excel_metadata(row, ["Name", "View"])
+        views_dict[row.Name] = view
+    end
     metadata = get_metadata()
     metadata["channel_map"] = channel_map
     return OrderedDict("samples" => sample_dict, "groups" => group_dict,
         "transformations" => trans_dict, "views" => views_dict, "metadata" => metadata)
+end
+
+function excel_metadata(row, standard_columns)
+    return Dict{String,Any}(column => row[column] for column in names(row)
+                            if !(column in standard_columns))
 end
 
 function process_groups_of_groups!(groups)
