@@ -245,6 +245,22 @@ function _lagtime(time_at_max, growth_rate, od_at_max, od_at_start)
     return lag_time
 end
 
+"""
+    Endpoints(; start_time, end_time)
+
+Estimate growth rate from the logarithmic change in OD between two times. The recorded
+values at or before `start_time` and `end_time` are used.
+
+Arguments:
+- `start_time::Float64`: Start of the growth interval, in minutes.
+- `end_time::Float64`: End of the growth interval, in minutes.
+
+# Example
+```julia
+growth_rate(data, time_col, Endpoints(start_time=30, end_time=90))
+doubling_time(data, time_col, Endpoints(start_time=30, end_time=90))
+```
+"""
 @kwdef struct Endpoints <: AbstractGrowthRateMethod
     start_time::Float64
     end_time::Float64
@@ -289,6 +305,23 @@ function _growth_rate(df, time_col, method::Endpoints; plot_directory=nothing, u
     return summaries
 end
 
+"""
+    MovingWindow(; window_size=10, method=:Endpoints)
+
+Calculate growth rates over every consecutive window of `window_size` timepoints and
+return the maximum. Each window uses either the `Endpoints` or `LinearOnLog` method.
+
+Arguments:
+- `window_size::Int`: Number of timepoints in each window.
+- `method::Symbol`: Method used for each window, either `:Endpoints` or `:LinearOnLog`.
+  Defaults to `:Endpoints`.
+
+# Example
+```julia
+growth_rate(data, time_col, MovingWindow(window_size=10))
+growth_rate(data, time_col, MovingWindow(window_size=10, method=:LinearOnLog))
+```
+"""
 @kwdef struct MovingWindow <: AbstractGrowthRateMethod
     window_size::Int = 10
     method::Symbol = :Endpoints
@@ -337,6 +370,21 @@ function _growth_rate(df, time_col, method::MovingWindow; plot_directory=nothing
     return summaries
 end
 
+"""
+    LinearOnLog(; start_time, end_time)
+
+Log-transform the OD and fit a weighted straight line to the data between `start_time`
+and `end_time`. The slope of the fit is the growth rate.
+
+Arguments:
+- `start_time::Float64`: Start of the fitting interval, in minutes.
+- `end_time::Float64`: End of the fitting interval, in minutes.
+
+# Example
+```julia
+growth_rate(data, time_col, LinearOnLog(start_time=30, end_time=90))
+```
+"""
 @kwdef struct LinearOnLog <: AbstractGrowthRateMethod
     start_time::Float64
     end_time::Float64
@@ -403,6 +451,24 @@ function _growth_rate(df, time_col, method::LinearOnLog; plot_directory=nothing,
     return summaries
 end
 
+"""
+    ExpandingWindow(; window_size=5, growth_threshold=0.95)
+
+Find the maximum growth-rate window using `LinearOnLog`, then expand it to include
+contiguous windows whose growth rate is at least `growth_threshold` times the maximum.
+Fit `LinearOnLog` again over the resulting interval.
+
+Arguments:
+- `window_size::Int`: Number of timepoints in the initial windows.
+- `growth_threshold::Float64`: Fraction of the maximum growth rate used to select
+  windows for expansion.
+
+# Example
+```julia
+growth_rate(data, time_col, ExpandingWindow())
+growth_rate(data, time_col, ExpandingWindow(window_size=5, growth_threshold=0.95))
+```
+"""
 @kwdef struct ExpandingWindow <: AbstractGrowthRateMethod
     window_size::Int = 5
     growth_threshold::Float64 = 0.95
@@ -485,18 +551,61 @@ struct ParametricGrowthRate <: AbstractGrowthRateMethod
     lower_limit_flexible::Bool
 end
 
+"""
+    Logistic(; lower_limit_flexible=false)
+
+Construct a Logistic parametric growth-rate method.
+
+Arguments:
+- `lower_limit_flexible::Bool`: Whether to fit a flexible lower limit instead of fixing
+  it at zero.
+
+# Example
+```julia
+growth_rate(data, time_col, Logistic())
+```
+"""
 function Logistic(; lower_limit_flexible=false)
     return ParametricGrowthRate(
         (p, t) -> p[4] .+ p[2] ./ (1 .+ exp.(4 * p[1] / p[2] .* (p[3] .- t) .+ 2)),
         [1.0, 4.0, 5.0, 0.0], "Logistic", lower_limit_flexible)
 end
 
+"""
+    Gompertz(; lower_limit_flexible=false)
+
+Construct a Gompertz parametric growth-rate method.
+
+Arguments:
+- `lower_limit_flexible::Bool`: Whether to fit a flexible lower limit instead of fixing
+  it at zero.
+
+# Example
+```julia
+growth_rate(data, time_col, Gompertz())
+```
+"""
 function Gompertz(; lower_limit_flexible=false)
     return ParametricGrowthRate(
         (p, t) -> p[4] .+ p[2] .* exp.(-exp.(p[1] .* exp(1) ./ p[2] .* (p[3] .- t) .+ 1)),
         [1.0, 4.0, 5.0, 0.0], "Gompertz", lower_limit_flexible)
 end
 
+"""
+    ModifiedGompertz(; lower_limit_flexible=false)
+
+Construct a Modified Gompertz parametric growth-rate method with an additional exponential
+term.
+
+Arguments:
+- `lower_limit_flexible::Bool`: Whether to fit a flexible lower limit instead of fixing
+  it at zero.
+
+# Example
+```julia
+growth_rate(data, time_col, ModifiedGompertz())
+```
+"""
 function ModifiedGompertz(; lower_limit_flexible=false)
     return ParametricGrowthRate(
         (p, t) -> p[6] .+ p[2] .* exp.(-exp.((p[1] .* exp(1) ./ p[2]) .* (p[3] .- t) .+ 1)) .+
@@ -504,6 +613,20 @@ function ModifiedGompertz(; lower_limit_flexible=false)
         [1.0, 4.0, 5.0, 0.001, 4.0, 0.0], "Modified_Gompertz", lower_limit_flexible)
 end
 
+"""
+    Richards(; lower_limit_flexible=false)
+
+Construct a Richards parametric growth-rate method.
+
+Arguments:
+- `lower_limit_flexible::Bool`: Whether to fit a flexible lower limit instead of fixing
+  it at zero.
+
+# Example
+```julia
+growth_rate(data, time_col, Richards())
+```
+"""
 function Richards(; lower_limit_flexible=false)
     return ParametricGrowthRate(
         (p, t) -> p[5] .+ p[2] ./ ((1 .+
@@ -579,6 +702,21 @@ function _growth_rate(df, time_col, method::ParametricGrowthRate; plot_directory
     return summaries
 end
 
+"""
+    FiniteDiff(; type=:central)
+
+Estimate growth rate from finite differences of log-transformed OD values.
+
+Arguments:
+- `type::Symbol`: Difference method, either `:central` or `:onesided`. Defaults to
+  `:central`.
+
+# Example
+```julia
+growth_rate(data, time_col, FiniteDiff())
+growth_rate(data, time_col, FiniteDiff(type=:onesided))
+```
+"""
 @kwdef struct FiniteDiff <: AbstractGrowthRateMethod
     type = :central
 end
@@ -648,6 +786,24 @@ function _growth_rate(df, time_col, method::FiniteDiff; plot_directory=nothing, 
     return summaries
 end
 
+"""
+    SmoothedSpline(; order=3, smoothness=0.01, knots=nothing)
+
+Fit a weighted smoothing spline to log-transformed OD values and use the maximum
+derivative as the growth rate.
+
+Arguments:
+- `order::Int`: Spline order. The default, `3`, produces a cubic spline.
+- `smoothness::Float64`: Smoothing parameter; larger values produce a smoother curve.
+- `knots::Union{Nothing,Vector{Float64}}`: Optional knot positions in minutes. If
+  provided, `smoothness` is ignored.
+
+# Example
+```julia
+growth_rate(data, time_col, SmoothedSpline())
+growth_rate(data, time_col, SmoothedSpline(smoothness=0.1))
+```
+"""
 @kwdef struct SmoothedSpline <: AbstractGrowthRateMethod
     order::Int = 3
     smoothness::Float64 = 0.01

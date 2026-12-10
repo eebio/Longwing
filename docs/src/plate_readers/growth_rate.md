@@ -10,6 +10,22 @@ Longwing.doubling_time
 !!! tip "Validation of growth curves"
     Make sure you try the `plot_directory` option to ensure your summary statistics are appropriate for your growth curve data. Some methods have adjustments you can make to improve the fit.
 
+## Theory
+
+When considering the choice of growth rate method, there are a few things to consider. The first is how the method may be biased in its growth rate estimates; the second is the variance of the growth rate estimate; thirdly, whether the method has any additional assumptions that need to be satisfied; and finally, how robust is the method to data artifacts.
+
+Bias in the growth rate estimate comes in two forms. Positive bias occurs because methods are trying to find the maximum gradient and are likely to find a point where the realisations of the noise go from low/negative to high/positive (increasing the gradient above the true growth rate). Negative bias occurs in some methods where the data is overly smoothed, for example when a line of best fit is used to find the growth rate, but some data from the lag or saturation phases are included in the fit (resulting in a lower average slope).
+
+Variance in the growth rates is much simpler. In general, the more data points are used to inform the growth rate estimate, the lower the variance.
+
+The main additional assumption to bear in mind is for parametric models. Since the noise around the parametric model is assumed to be i.i.d. (after weighting), the fitted parametric curve should pass through the centre of the data distribution, if the model under-predicts in one region to over-predict in another (common if the data has a decay phase that the model can't account for), then confidence intervals and possible growth rate estimates are likely to be inaccurate.
+
+Data artifacts can come in a variety of forms, but one we would like to discuss is large amounts of noise at low OD levels. As mentioned previously, when the data is log-transformed, noise near OD=0 is amplified, sometimes significantly. The resulting large-amplitude noise can cause some automated methods to think the maximum growth rate occurs during, what is clear to the user as, lag phase. Most methods have some steps that can be taken to account for this problem: smoothing, increased window size, removing data points at low OD, adding an offset or recalibration so that the OD starts slightly above zero\footnote{Although recalibrating or adding an offset can introduce a negative bias to the growth rate.}.
+
+## Recommendations
+
+Generally, the methods that perform well are parametric models (assuming the data can be accurately approximated by the model), a smoothed spline non-parametric fit (which requires a carefully chosen smoothing parameter), or the expanding window method \cite{Hall2014}. Outputs should always be validated using the \texttt{plot\_directory} keyword argument, where the fitted gradient should match the gradient of the linear portion of the plot (exponential phase).
+
 ## Other functions
 
 Not only are methods available for calculating `growth_rate` and `doubling_time`, but there are also methods for calculating related summary statistics of time and OD at maximum growth, lagtime, and maximum OD. All these use the same function signature and their definitions depend on the specific growth rate method that is being used.
@@ -25,77 +41,66 @@ lag_time
     Lagtime is always calculated using `growth_rate`, `time_to_max_growth`, and `od_at_max_growth` according to [Zwietering et al. 1990](https://doi.org/10.1128/aem.56.6.1875-1881.1990). This method defines the lagtime as the x intercept of the tangent to the growth curve at maximum growth on a plot of `log(OD/OD_0)` where `OD_0` is the first OD value in the data set. It is calculated as: `time_to_max_growth - (1 / growth_rate) * ln(od_at_max_growth / OD_0)`.
     For the parameteric and smoothed spline methods, `OD_0` is determined from the fitted curve.
 
-## Endpoints
+## Methods
 
-The `Endpoints` method is the same as fitting an exponential curve ``y=A\exp(bt)`` to two points (`start_time` and `end_time`) and returning the growth rate ``b``.
+### Endpoints
+
+The `Endpoints` method estimates growth from the values at the beginning and end of the selected interval, equivalent to fitting an exponential curve through two points.
 
 ```math
 b = \frac{\ln (od(t_\text{end})) - \ln (od(t_\text{start}))}{t_\text{end} - t_\text{start}}
 ```
 
-It can be called using `growth_rate(data, time_col, Endpoints(start_time, end_time))` or `doubling_time(data, time_col, Endpoints(start_time, end_time))`. `start_time` and `end_time` are the start and end times of the exponential phase.
+```@docs; canonical=false
+Endpoints
+```
 
-- `max_od` - return the maximum OD in the data
-- `time_to_max_growth` - return the average of the first time before `start_time` and the first time before `end_time`
-- `od_at_max_growth` - returns the geometric mean of the first OD before `start_time` and the first OD before `end_time`
+### LinearOnLog
 
-## LinearOnLog
+`LinearOnLog` fits a weighted straight line to log-transformed OD values within the selected time interval.
 
-The `LinearOnLog` method log-transforms the data (removing any points ≤ 0), and then fits a straight line on all the data between `start_time` and `end_time`, returning the gradient of the line of best fit.
+```@docs; canonical=false
+LinearOnLog
+```
 
-It can be called using `growth_rate(data, time_col, LinearOnLog(start_time, end_time))` or `doubling_time(data, time_col, LinearOnLog(start_time, end_time))`. `start_time` and `end_time` are the start and end times of the exponential phase.
+### MovingWindow
 
-- `max_od` - return the maximum OD in the data
-- `time_to_max_growth` - return the average of the first time before `start_time` and the first time before `end_time`
-- `od_at_max_growth` - returns the geometric mean of the first OD before `start_time` and the first OD before `end_time`
+The `MovingWindow` method evaluates consecutive windows of fixed size and returns the maximum growth rate found. Choose the window method to control how each window is evaluated.
 
-## MovingWindow
-
-The `MovingWindow` method allows you to use any of the above methods (`Endpoints`, or `LinearOnLog`) without defining the start and end points of the exponential phase. Instead, you can provide a number of timepoints (a.k.a. `window_size`, defaults to 10) and it will calculate the growth rate on all consequetive runs of that length and return the maximum growth rate.
-
-By default, the growth rates on each window are calculated using the `Endpoints` method. This can be changed by supplying a `method` keyword argument to `MovingWindow`. The available options are `:Endpoints` (default), and `:LinearOnLog`.
-
-It can be called using `growth_rate(data, time_col, MovingWindow(window_size, method))` or `doubling_time(data, time_col, MovingWindow(window_size, method))`.
-
-The other functions (`max_od`, `time_to_max_growth`, `od_at_max_growth`) are defined based on the choice of `method` and evaluated across the window which gives the maximum growth rate.
+```@docs; canonical=false
+MovingWindow
+```
 
 !!! tip "Help! My growth curve is wrong"
     The most common problem to appear for the growth curve in this method is to have a predicted maximum growth occuring too early, when the data is very noisy. This noise is caused by a calibration that brings the data *too* close to 0 (so the noise then varies over multiple orders of magnitude). This can be reduced by adding a small offset to the data during calibration, or by using an OD threshold to remove data below some small OD.
 
-## ExpandingWindow
+### ExpandingWindow
 
-The `ExpandingWindow` method is a `LinearOnLog` type method, but using as much data as possible.
+`ExpandingWindow` starts with consecutive `LinearOnLog` windows, then expands around the maximum-growth window using neighboring windows above a configurable fraction of that maximum.
 
-First, a `MovingWindow` with `LinearOnLog` is used to find the maximum growth rate. We then find all the neighboring windows than have a similar growth rate (above 95% of the maximum by default). These windows expand the window that found the maximum growth rate. Finally, `LinearOnLog` is called on this expanded window.
+```@docs; canonical=false
+ExpandingWindow
+```
 
-By default, the `window_size` is 5 data points and the `growth_threshold` is 0.95.
+### FiniteDiff
 
-It can be called using `growth_rate(data, time_col, ExpandingWindow(window_size, growth_threshold))` or `doubling_time(data, time_col, ExpandingWindow(window_size, growth_threshold))`.
-
-The other functions (`max_od`, `time_to_max_growth`, `od_at_max_growth`) are all the same as calling `LinearOnLog` with the larger window defining the `start_time` and `end_time`.
-
-## FiniteDiff
-
-The `FiniteDiff` method log-transforms the data (removing any points ≤ 0) and then calculates the local gradients. It does this by traveling along the timepoints one-by-one, either calculating the central or one-sided finite difference. It then returns the maximum gradient.
+The `FiniteDiff` method estimates local gradients from log-transformed OD values and returns the maximum. It supports central and one-sided finite differences:
 
 ```math
 \frac{\ln (od(t_{i})) - \ln (od(t_{i-1}))}{t_{i} - t_{i-1}} \quad \text{one-sided} \\
 \frac{\ln (od(t_{i+1})) - \ln (od(t_{i-1}))}{t_{i+1} - t_{i-1}} \quad \text{central}
 ```
 
-It can be called using `growth_rate(data, time_col, FiniteDiff())` (defaults to central) or any of `growth_rate(data, time_col, FiniteDiff(type=:onesided))`, or `growth_rate(data, time_col, FiniteDiff(type=:central))`.
-You can also call `doubling_time` with either of the `FiniteDiff` methods.
-
-- `max_od` - return the maximum OD in the data
-- `time_to_max_growth` - return the time at the centre of the finite differencing interval when growth is maximised.
-- `od_at_max_growth` - return the geometric mean of the OD at either end of the finite differencing interval when growth is maximised.
+```@docs; canonical=false
+FiniteDiff
+```
 
 !!! tip "Help! My growth curve is wrong"
     The most common problem to appear for the growth curve in this method is to have a predicted maximum growth occuring too early, when the data is very noisy. This noise is caused by a calibration that brings the data *too* close to 0 (so the noise then varies over multiple orders of magnitude). This can be reduced by adding a small offset to the data during calibration, or by using an OD threshold to remove data below some small OD.
 
-## Parameteric Models
+### Parametric Models
 
-You also can fit a range of parametric models to calculate growth rates in the Longwing Data Standard. All fits are done on data after a ``{y=ln(OD/OD_0)}`` transformation (with negative `OD` values removed).
+Parametric models fit the data after transforming it to ``y=\ln(OD/OD_0)`` and removing non-positive OD values.
 
 - `growth_rate` - return the parameter ``\mu``
 - `lagtime` - return the parameter ``\lambda``
@@ -103,78 +108,74 @@ You also can fit a range of parametric models to calculate growth rates in the L
 - `time_to_max_growth` - return the fitted time at maximum growth
 - `od_at_max_growth` - return the fitted OD at maximum growth
 
-### Logistic
+#### Logistic
 
-The `Logistic` method fits the following curve.
+The `Logistic` method fits the following curve, based on Zwietering et al. 1990[^1].
 
 ```math
 \frac{A}{1 + \exp(\frac{4\mu}{A} (\lambda - t) + 2)}
 ```
 
-This form is derived from Zwietering et al. 1990[^1].
-
 [^1]: Zwietering MH, Jongenburger I, Rombouts FM, van't Riet K. Modeling of the bacterial growth curve. Appl Environ Microbiol. 1990;56(6):1875-81. doi: [10.1128/aem.56.6.1875-1881.1990](https://doi.org/10.1128/aem.56.6.1875-1881.1990).
 
-It can be called using `growth_rate(data, time_col, Logistic())` or `doubling_time(data, time_col, Logistic())`.
+```@docs; canonical=false
+Logistic
+```
 
-### Gompertz
+#### Gompertz
 
-The `Gompertz` method fits the following curve.
+The `Gompertz` method fits the following curve, based on Zwietering et al. 1990[^1].
 
 ```math
 A \exp(-\exp(\frac{\mu e}{A} (\lambda - t) + 1))
 ```
 
-This form is derived from Zwietering et al. 1990[^1].
+```@docs; canonical=false
+Gompertz
+```
 
-It can be called using `growth_rate(data, time_col, Gompertz())` or `doubling_time(data, time_col, Gompertz())`.
+#### Modified Gompertz
 
-### Modified Gompertz
-
-The `ModifiedGompertz` method fits the following curve.
+The `ModifiedGompertz` method adds an exponential decay term to the Gompertz curve.
 
 ```math
 A \exp(-\exp(\frac{\mu e}{A} (\lambda - t) + 1)) + A \exp(\nu (t-t_\text{shift}))
 ```
 
-This form is derived from Kahm et al. 2010[^2].
+The model is based on Kahm et al. 2010[^2].
 
 [^2]: Kahm M, Hasenbrink G, Lichtenberg-Fraté H, Ludwig J, Kschischo M. grofit: Fitting Biological Growth Curves with R. Journal of Statistical Software. 2010;33(7):1–21. doi: [10.18637/jss.v033.i07](https://doi.org/10.18637/jss.v033.i07).
 
-It can be called using `growth_rate(data, time_col, ModifiedGompertz())` or `doubling_time(data, time_col, ModifiedGompertz())`.
+```@docs; canonical=false
+ModifiedGompertz
+```
 
-### Richards
+#### Richards
 
-The `Richards` method fits the following curve.
+The `Richards` method fits the following curve, based on Zwietering et al. 1990[^1].
 
 ```math
 A \left(\left(1 + \exp(\nu) \exp(1 + \exp(\nu)) \exp\left(\frac{\mu}{A} (1 + \exp(\nu))^{1 + \exp(-\nu)} (\lambda - t)\right)\right) ^ {-\exp(-\nu)}\right)
 ```
 
-This form is derived from Zwietering et al. 1990[^1]. The original form uses ``\nu\in(0,\inf)``. We have transformed to use ``\exp(\nu)`` instead so that no constraints need to be applied to ``\nu``.
+The original form uses ``\nu\in(0,\inf)``. Here, ``\exp(\nu)`` is used instead, so no constraints are needed on ``\nu``.
 
-It can be called using `growth_rate(data, time_col, Richards())` or `doubling_time(data, time_col, Richards())`.
+```@docs; canonical=false
+Richards
+```
 
 !!! tip "Help! My growth curve is wrong"
     The most common problem to appear for the growth curve in this method is to have a curve fit which is wildly different to the underlying data (the fitting failed). You can try a different parametric curve, or adjust the fitting parameters such as the initial condition for the parameters, the fitting algorithm or the maximum number of iterations.
 
 !!! todo "add more options here"
 
-## Smoothed Spline
+### Smoothed Spline
 
-For the `SmoothedSpline` method, the data is log scaled (negative points removed) and a weighted least squares spline is fitted using [Dierckx.jl](https://github.com/JuliaMath/Dierckx.jl). The point where the derivative of this smooth cubic spline is maximised determines the growth rate.
+The `SmoothedSpline` method fits a weighted spline to log-scaled OD values using [Dierckx.jl](https://github.com/JuliaMath/Dierckx.jl). The maximum derivative of the fitted spline determines the growth rate.
 
-It can be called using `growth_rate(data, time_col, SmoothedSpline(order, smoothness, knots))` or `doubling_time(data, time_col, SmoothedSpline(order, smoothness, knots))`.
-
-By default:
-
-- `order=3` which means cubic splines are used,
-- `smoothness=0.01` with larger values producing a smoother curve,
-- `knots=nothing` controls the time position of the spline knots (in minutes). If `knots=nothing`, then they are chosen automatically. If `knots` are specified, then the `smoothness` is ignored and the spline with minimise the discontinuity of the `order`-th derivative at the `knots`.
-
-- `max_od` - returns the maximum value of the spline within the time interval
-- `time_to_max_growth` - return the time where the derivative of the spline is maximised
-- `od_at_max_growth` - return the evaluation of the spline at `time_to_max_growth`
+```@docs; canonical=false
+SmoothedSpline
+```
 
 !!! tip "Help! My growth curve is wrong"
     The most common problem to appear for the growth curve in this method is to have a predicted maximum growth occuring too early, when the data is very noisy. This only happens if the smoothed spline is overfitting the data (following the noise rather than just the general trends). This can fixed by changing the smoothing parameter `smoothness` (the default is `0.01`).
