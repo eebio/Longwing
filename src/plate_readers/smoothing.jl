@@ -3,7 +3,7 @@ abstract type AbstractSmoothingMethod <: AbstractPlateReaderMethod end
 """
     smooth(data, time_col, method::AbstractSmoothingMethod)
 
-Smooth that data using the specified method.
+Smooth the data using the specified method.
 
 # Arguments
 - `data`: A DataFrame of measurements.
@@ -12,6 +12,27 @@ Smooth that data using the specified method.
 """
 function smooth end
 
+"""
+    MovingAverage(window_size)
+    MovingAverage(window_ahead, window_behind)
+    MovingAverage(; window_size)
+
+Smooth each column using the mean of a centered window of data points.
+
+Arguments:
+- `window_size::Int`: Total number of data points in the window. For even sizes, one
+  additional point is included behind the center.
+- `window_ahead::Int`: Number of points after the current point in the window.
+- `window_behind::Int`: Number of points before the current point in the window.
+
+Near the start and end of a column, the window is reduced to the available points.
+
+# Example
+```julia
+smooth(data, time_col, MovingAverage(5))
+smooth(data, time_col, MovingAverage(2, 2))
+```
+"""
 struct MovingAverage <: AbstractSmoothingMethod
     window_ahead::Int
     window_behind::Int
@@ -40,6 +61,21 @@ function smooth(data, _, method::MovingAverage)
     return data
 end
 
+"""
+    MovingTimeAverage(window_size)
+    MovingTimeAverage(; window_size)
+
+Smooth each column using the mean of values within a centered time window.
+
+Arguments:
+- `window_size::Int`: Total width of the window, in minutes. Half of the window is
+  included before and after each timepoint.
+
+# Example
+```julia
+smooth(data, time_col, MovingTimeAverage(10))
+```
+"""
 struct MovingTimeAverage <: AbstractSmoothingMethod
     window_ahead::Float64
     window_behind::Float64
