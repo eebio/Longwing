@@ -6,17 +6,23 @@ There are a variety of methods for calculating per cell fluorescence. Each metho
 Longwing.fluorescence
 ```
 
-## RatioAtTime
+## Methods
+
+### RatioAtTime
 
 This method determines the fluorescence per cell as the ratio of fluorescence to OD at a user specified time.
 
-It can be called using `fluorescence(data_fl, time_fl, data_od, time_od, RatioAtTime(time))`, where the fluorescence and growth rate are calculated at `time` (using a constant interpolation).
+```@docs; canonical=false
+RatioAtTime
+```
 
-## RatioAtMaxGrowth
+### RatioAtMaxGrowth
 
-This method determines the fluorescence per cell as the ratio of fluorescence to OD at the time of maximum growth (as determined by a growth rate method).
+This method determines the fluorescence per cell as the ratio of fluorescence to OD at the time of maximum growth (as determined by a growth rate method). The available growth rate methods can be found [here](@ref "Growth Rate").
 
-It can be called using `fluorescence(data_fl, time_fl, data_od, time_od, RatioAtMaxGrowth(growth_rate_method))`. The available growth rate methods can be found [here](@ref "Growth Rate"). For example, `RatioAtMaxGrowth(FiniteDiff())`.
+```@docs
+RatioAtMaxGrowth
+```
 
 ## Implementation Details
 
