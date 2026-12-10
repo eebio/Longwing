@@ -304,7 +304,7 @@ For the `SmoothedSpline` method, we utilise a residual bootstrap algorithm to de
 
 ## Implementation Details
 
-If you want to implement a new growth rate method to be included in the Longwing Data Standard, you need to:
+If you want to implement a new growth rate method to be included in the *Longwing Compiler*, you need to:
 
 - Open a pull request with the following code changes
 - Define a new struct for your method type in `src/methods.jl`

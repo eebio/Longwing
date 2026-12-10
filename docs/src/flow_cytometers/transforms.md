@@ -35,7 +35,7 @@ The `id` column is always left untouched, regardless of what you pass to `cols`.
 
 ## Implementation Details
 
-If you want to implement a new transform method to be included in the Longwing Data Standard, you need to:
+If you want to implement a new transform method to be included in the *Longwing Compiler*, you need to:
 
 !!! todo
     This isn't right for how the transform method works, theres only one transform type
