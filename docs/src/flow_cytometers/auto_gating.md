@@ -11,11 +11,13 @@ gate
 
 ## KDE
 
-The `KDE` method (Kernal Density Estimation) is an automatic gating method based on [FlowCal](https://github.com/taborlab/FlowCal). It generates an 2D histogram in the provided channels. It then smoothes out the densities of this histogram using `KernalDensity.jl` to remove isolated bins of high density (noise). It then returns some fraction of the data (`gate_frac` which defaults to 0.65) which is highest in density.
+The `KDE` method (kernel density estimation) is an automatic gating method based on [FlowCal](https://github.com/taborlab/FlowCal). It estimates event density in two channels and retains events in the densest bins until at least the requested fraction is reached.
 
-It can be called using `gate(data, KDE(channels=["FSC_A", "SSC_A"], gate_frac=0.65, nbins=1024))` where `gate_frac` and `nbins` are optional.
+```@docs; canonical=false
+KDE
+```
 
-You can also supply `transform_x` and `transform_y` to apply a transformation to each channel before gating. This is often useful for spreading the data more evenly across the gating region — for example, `gate(data, KDE(channels=["FSC_A", "SSC_A"], transform_x=Logicle(), transform_y=Logicle()))`. Any transform from the [Transforms](@ref) page can be used here or an arbitrary Julia function which takes a single input. The default is `Logicle()` for both x and y.
+The `transform_x` and `transform_y` options apply transforms to each channel before density estimation. This can spread the data more evenly across the gating region. Use any transform from the [Transforms](@ref) page or a unary Julia function; both default to `Logicle()`.
 
 ## Implementation Details
 
