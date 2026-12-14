@@ -24,7 +24,7 @@ Data artifacts can come in a variety of forms, but one we would like to discuss 
 
 ## Recommendations
 
-Generally, the methods that perform well are parametric models (assuming the data can be accurately approximated by the model), a smoothed spline non-parametric fit (which requires a carefully chosen smoothing parameter), or the expanding window method \cite{Hall2014}. Outputs should always be validated using the \texttt{plot\_directory} keyword argument, where the fitted gradient should match the gradient of the linear portion of the plot (exponential phase).
+Generally, the methods that perform well are parametric models (assuming the data can be accurately approximated by the model), a smoothed spline non-parametric fit (which requires a carefully chosen smoothing parameter), or the expanding window method. Outputs should always be validated using the \texttt{plot\_directory} keyword argument, where the fitted gradient should match the gradient of the linear portion of the plot (exponential phase).
 
 ## Other functions
 
@@ -76,7 +76,9 @@ MovingWindow
 
 ### ExpandingWindow
 
-`ExpandingWindow` starts with consecutive `LinearOnLog` windows, then expands around the maximum-growth window using neighboring windows above a configurable fraction of that maximum.
+`ExpandingWindow` starts with consecutive `LinearOnLog` windows, then expands around the maximum-growth window using neighboring windows above a configurable fraction of that maximum. This method was developed by Hall et al. [^1]
+
+[^1]: Hall B G, Acar H, Nandipati A, Barlow M. Growth rates made easy. Molecular Biology and Evolution. 2014;31(1):232–238. doi: [10.1093/molbev/mst187](https://doi.org/10.1093/molbev/mst187).
 
 ```@docs; canonical=false
 ExpandingWindow
@@ -110,13 +112,13 @@ Parametric models fit the data after transforming it to ``y=\ln(OD/OD_0)`` and r
 
 #### Logistic
 
-The `Logistic` method fits the following curve, based on Zwietering et al. 1990[^1].
+The `Logistic` method fits the following curve, based on Zwietering et al. 1990[^2].
 
 ```math
 \frac{A}{1 + \exp(\frac{4\mu}{A} (\lambda - t) + 2)}
 ```
 
-[^1]: Zwietering MH, Jongenburger I, Rombouts FM, van't Riet K. Modeling of the bacterial growth curve. Appl Environ Microbiol. 1990;56(6):1875-81. doi: [10.1128/aem.56.6.1875-1881.1990](https://doi.org/10.1128/aem.56.6.1875-1881.1990).
+[^2]: Zwietering MH, Jongenburger I, Rombouts FM, van't Riet K. Modeling of the bacterial growth curve. Appl Environ Microbiol. 1990;56(6):1875-81. doi: [10.1128/aem.56.6.1875-1881.1990](https://doi.org/10.1128/aem.56.6.1875-1881.1990).
 
 ```@docs; canonical=false
 Logistic
@@ -124,7 +126,7 @@ Logistic
 
 #### Gompertz
 
-The `Gompertz` method fits the following curve, based on Zwietering et al. 1990[^1].
+The `Gompertz` method fits the following curve, based on Zwietering et al. 1990[^2].
 
 ```math
 A \exp(-\exp(\frac{\mu e}{A} (\lambda - t) + 1))
@@ -142,9 +144,9 @@ The `ModifiedGompertz` method adds an exponential decay term to the Gompertz cur
 A \exp(-\exp(\frac{\mu e}{A} (\lambda - t) + 1)) + A \exp(\nu (t-t_\text{shift}))
 ```
 
-The model is based on Kahm et al. 2010[^2].
+The model is based on Kahm et al. 2010[^3].
 
-[^2]: Kahm M, Hasenbrink G, Lichtenberg-Fraté H, Ludwig J, Kschischo M. grofit: Fitting Biological Growth Curves with R. Journal of Statistical Software. 2010;33(7):1–21. doi: [10.18637/jss.v033.i07](https://doi.org/10.18637/jss.v033.i07).
+[^3]: Kahm M, Hasenbrink G, Lichtenberg-Fraté H, Ludwig J, Kschischo M. grofit: Fitting Biological Growth Curves with R. Journal of Statistical Software. 2010;33(7):1–21. doi: [10.18637/jss.v033.i07](https://doi.org/10.18637/jss.v033.i07).
 
 ```@docs; canonical=false
 ModifiedGompertz
@@ -152,7 +154,7 @@ ModifiedGompertz
 
 #### Richards
 
-The `Richards` method fits the following curve, based on Zwietering et al. 1990[^1].
+The `Richards` method fits the following curve, based on Zwietering et al. 1990[^2].
 
 ```math
 A \left(\left(1 + \exp(\nu) \exp(1 + \exp(\nu)) \exp\left(\frac{\mu}{A} (1 + \exp(\nu))^{1 + \exp(-\nu)} (\lambda - t)\right)\right) ^ {-\exp(-\nu)}\right)
