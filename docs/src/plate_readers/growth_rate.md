@@ -167,8 +167,6 @@ Richards
 !!! tip "Help! My growth curve is wrong"
     The most common problem to appear for the growth curve in this method is to have a curve fit which is wildly different to the underlying data (the fitting failed). You can try a different parametric curve, or adjust the fitting parameters such as the initial condition for the parameters, the fitting algorithm or the maximum number of iterations.
 
-!!! todo "add more options here"
-
 ### Smoothed Spline
 
 The `SmoothedSpline` method fits a weighted spline to log-scaled OD values using [Dierckx.jl](https://github.com/JuliaMath/Dierckx.jl). The maximum derivative of the fitted spline determines the growth rate.

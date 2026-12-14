@@ -37,9 +37,6 @@ The `id` column is always left untouched, regardless of what you pass to `cols`.
 
 If you want to implement a new transform method to be included in the *Longwing Compiler*, you need to:
 
-!!! todo
-    This isn't right for how the transform method works, theres only one transform type
-
 * Open a pull request with the following code changes
 * Define a new function which returns a `Transform` object in `src/flow/transform.jl`
 * Document that method in the transformation documentation (this page)
