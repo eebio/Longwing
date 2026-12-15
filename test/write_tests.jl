@@ -15,6 +15,68 @@
         ["plate_01_a1", "plate_01_a2", "plate_01_a3"]
 end
 
+@testitem "transformation and view metadata" setup=[environment_path] begin
+    using DataFrames
+    using JSON
+
+    input = joinpath("inputs", "extra-metadata.xlsx")
+    data = read_data(input)
+    transformations_sheet = DataFrame(Longwing.XLSX.readtable(input,
+        "Transformations"; stop_in_empty_row=false))
+    views_sheet = DataFrame(Longwing.XLSX.readtable(input, "Views";
+        stop_in_empty_row=false))
+    transformation_metadata_columns = [column for column in names(transformations_sheet)
+                                       if !(column in ["Name", "Equation"])]
+    view_metadata_columns = [column for column in names(views_sheet)
+                             if !(column in ["Name", "View"])]
+
+    @test !isempty(transformation_metadata_columns)
+    @test !isempty(view_metadata_columns)
+
+    @test isequal(data["transformations"]["t1"]["metadata"], Dict("comments" => "this is a comment", "comments2" => missing))
+    @test isequal(data["transformations"]["t2"]["metadata"], Dict("comments" => missing, "comments2" => 1))
+    @test isequal(data["transformations"]["t3"]["metadata"], Dict("comments" => "another comment", "comments2" => missing))
+
+    @test isequal(data["views"]["v1"]["metadata"], Dict("text" => "g", "other text" => missing, "more text" => missing))
+    @test isequal(data["views"]["v2"]["metadata"], Dict("text" => missing, "other text" => missing, "more text" => "d"))
+    @test isequal(data["views"]["v3"]["metadata"], Dict("text" => missing, "other text" => "h", "more text" => "k"))
+
+    dir = Base.Filesystem.mktempdir()
+    input_lw = joinpath(dir, "input.lw")
+    output_lw = joinpath(dir, "output.lw")
+    output_xlsx = joinpath(dir, "output.xlsx")
+    write_longwing(data, input_lw)
+    write_longwing(read_longwing(input_lw), output_lw)
+    serialized = JSON.parsefile(output_lw)
+
+    @test isequal(serialized["transformations"]["t1"]["metadata"], Dict("comments" => "this is a comment", "comments2" => nothing))
+    @test isequal(serialized["transformations"]["t2"]["metadata"], Dict("comments" => nothing, "comments2" => 1))
+    @test isequal(serialized["transformations"]["t3"]["metadata"], Dict("comments" => "another comment", "comments2" => nothing))
+
+    @test isequal(serialized["views"]["v1"]["metadata"], Dict("text" => "g", "other text" => nothing, "more text" => nothing))
+    @test isequal(serialized["views"]["v2"]["metadata"], Dict("text" => nothing, "other text" => nothing, "more text" => "d"))
+    @test isequal(serialized["views"]["v3"]["metadata"], Dict("text" => nothing, "other text" => "h", "more text" => "k"))
+
+    Longwing.untranslate_longwing(output_lw, output_xlsx)
+    output_transformations = DataFrame(Longwing.XLSX.readtable(output_xlsx,
+        "Transformations"; stop_in_empty_row=false))
+    output_views = DataFrame(Longwing.XLSX.readtable(output_xlsx, "Views";
+        stop_in_empty_row=false))
+    @test all(column in names(output_transformations)
+              for column in transformation_metadata_columns)
+    @test all(column in names(output_views) for column in view_metadata_columns)
+    for row in eachrow(transformations_sheet)
+        output_row = findfirst(output_transformations.Name .== row.Name)
+        @test all(isequal(output_transformations[output_row, column], row[column])
+                  for column in transformation_metadata_columns)
+    end
+    for row in eachrow(views_sheet)
+        output_row = findfirst(output_views.Name .== row.Name)
+        @test all(isequal(output_views[output_row, column], row[column])
+                  for column in view_metadata_columns)
+    end
+end
+
 @testitem "write lw" setup=[environment_path] begin
     println("write lw")
     # write lw from example.xlsx and read it back
@@ -52,11 +114,13 @@ end
         [Dict("autodefined" => "true")]
     @test issetequal(keys(lw_written.transformations), ["flow_sub", "od_sub"])
     @test lw_written.transformations["flow_sub"] ==
-        Dict{String,Any}("equation" => "hcat(first_group.flo,second_group.flo).-mean(eachcol(third_group.flo))")
+        Dict{String,Any}("equation" => "hcat(first_group.flo,second_group.flo).-mean(eachcol(third_group.flo))",
+            "metadata" => Dict{String,Any}())
     @test issetequal(keys(lw_written.views),
         ["flowsub", "mega", "group2", "sample", "odsub", "group1", "group3"])
     @test lw_written.views["mega"] ==
-        Dict{String,Any}("data" => Any["first_group", "second_group"])
+        Dict{String,Any}("data" => Any["first_group", "second_group"],
+            "metadata" => Dict{String,Any}())
 end
 
 @testitem "expand_group" begin

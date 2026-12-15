@@ -255,16 +255,20 @@ Under groups, we have key-value pairs (the name of the group is the key) with:
 
 ## Transformations
 
-Under transformations, we have key-value pairs (the name of the transformation is the key) with a variable called "equation" that stores the transformation as a string.
+Under transformations, we have key-value pairs (the name of the transformation is the key) with a variable called "equation" that stores the transformation as a string and a "metadata" object for any additional information. The metadata object is always present, and is empty when there is no additional information.
 
 ```json
 {
     "transformations":{
         "flow_sub":{
-            "equation":"hcat(first_group.flo,second_group.flo).-mean(third_group.flo)"
+            "equation":"hcat(first_group.flo,second_group.flo).-mean(third_group.flo)",
+            "metadata":{
+                "description":"Subtract the control"
+            }
         },
         "od_sub":{
-            "equation":"hcat(first_group.OD,second_group.OD).-mean(third_group.OD)"
+            "equation":"hcat(first_group.OD,second_group.OD).-mean(third_group.OD)",
+            "metadata":{}
         }
     },
 }
@@ -272,7 +276,7 @@ Under transformations, we have key-value pairs (the name of the transformation i
 
 ## Views
 
-Under views, we have key-value pairs (name of the view is the key) with a variable called "data" that represents an ordered list of groups, transformations, wells, etc. to be included in the view.
+Under views, we have key-value pairs (name of the view is the key) with a variable called "data" that represents an ordered list of groups, transformations, wells, etc. to be included in the view and a "metadata" object for any additional information. The metadata object is always present, and is empty when there is no additional information.
 
 ```json
 {
@@ -280,38 +284,47 @@ Under views, we have key-value pairs (name of the view is the key) with a variab
         "group1":{
             "data":[
             "first_group"
-        ]
+            ],
+            "metadata":{
+                "description":"Control group"
+            }
         },
         "group2":{
             "data":[
             "second_group"
-        ]
+            ],
+            "metadata":{}
         },
         "group3":{
             "data":[
             "third_group"
-        ]
+            ],
+            "metadata":{}
         },
         "sample":{
             "data":[
             "plate_01_time.flo"
-        ]
+            ],
+            "metadata":{}
         },
         "flowsub":{
             "data":[
             "flow_sub"
-        ]
+            ],
+            "metadata":{}
         },
         "odsub":{
             "data":[
             "od_sub"
-        ]
+            ],
+            "metadata":{}
         },
         "mega":{
             "data":[
             "first_group",
             "second_group"
-        ]
+            ],
+            "metadata":{}
         }
     }
 }

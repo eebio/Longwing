@@ -6,10 +6,10 @@ We will go through the analysis of some flow cytometry data ([downloadable here]
 
 ## Summarise
 
-Like with plate reader data, we can call `lw summarise` on flow cytometry data. You don't need to specify the `--type` since Longwing can work it out from the file extension.
+Like with plate reader data, we can call `lw summary` on flow cytometry data. You don't need to specify the `--type` since Longwing can work it out from the file extension.
 
 ```bash
-lw summarise beads/20260325_Longwing_Rainbow2_Experiment_Group2_E3.fcs -p
+lw summary beads/20260325_Longwing_Rainbow2_Experiment_Group2_E3.fcs -p
 ```
 
 ![alt text](../assets/flow-summarise.png)
@@ -27,7 +27,7 @@ lw template -o tutorial.xlsx
 Flow cytometry data is typically stored as a folder of files for each well. Longwing can read and import a folder of flow cytometry data, automatically extracting well IDs.
 
 !!! note "Flow cytometry folders"
-    When importing a folder of flow cytometry data, Longwing will attempt to read well names (either in the form A1 or A01, surrounded by some non-alphanumeric characters). It will then attempt to verify the well IDs it finds using the \$WELLID metadata parameter in the FCS files. If the file doesn't have a \$WELLID parameter, the verification is inconclusive. The results of the verification are displayed when the template file is translated. `lw summarise` can't be used with flow cytometry folders.
+    When importing a folder of flow cytometry data, Longwing will attempt to read well names (either in the form A1 or A01, surrounded by some non-alphanumeric characters). It will then attempt to verify the well IDs it finds using the \$WELLID metadata parameter in the FCS files. If the file doesn't have a \$WELLID parameter, the verification is inconclusive. The results of the verification are displayed when the template file is translated. `lw summary` can't be used with flow cytometry folders.
 
 The inputs needed for Longwing are fairly simple here. Just pointing to the data, setting up the plate layout as groups and then creating a view of the beads data.
 

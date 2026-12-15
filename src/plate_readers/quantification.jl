@@ -109,6 +109,9 @@ function quantification(data, time, method::TMSD; plot_directory=nothing)
         for col in names(h)
             plot!(p, time[!, 1], h[!, col], label=col)
         end
+        xlabel!(p, "Time (min)")
+        ylabel!(p, "Concentration (nM)")
+        title!(p, "TMSD Quantification")
         plot_path = joinpath(plot_directory, "quantification_tmsd.png")
         savefig(p, plot_path)
     end
@@ -169,9 +172,6 @@ end
 
 function quantification(data, time, method::HMSD; plot_directory=nothing)
     plot_directory = process_plot_directory(plot_directory)
-    if !isnothing(plot_directory)
-
-    end
 
     # calibrate all of data with blank timeseries
     calibrated_data = calibrate(data, time, TimeseriesBlank(method.blank, time))
@@ -204,6 +204,9 @@ function quantification(data, time, method::HMSD; plot_directory=nothing)
         for col in names(h)
             plot!(p, time[!, 1], h[!, col], label=col)
         end
+        xlabel!(p, "Time (min)")
+        ylabel!(p, "Concentration (nM)")
+        title!(p, "HMSD Quantification")
         plot_path = joinpath(plot_directory, "quantification_hmsd.png")
         savefig(p, plot_path)
     end
@@ -326,6 +329,9 @@ function quantification(data, time, method::InternalTMSD; plot_directory=nothing
         for col in names(h)
             plot!(p, time[!, 1], h[!, col], label=col)
         end
+        xlabel!(p, "Time (min)")
+        ylabel!(p, "Concentration (nM)")
+        title!(p, "Internal TMSD Quantification")
         plot_path = joinpath(plot_directory, "quantification_internal_tmsd.png")
         savefig(p, plot_path)
     end
@@ -392,6 +398,9 @@ function quantification(data, time, method::RelativeFluorescence; plot_directory
         for col in names(out)
             plot!(p, time[!, 1], out[!, col], label=col)
         end
+        xlabel!(p, "Time (min)")
+        ylabel!(p, "Relative Fluorescence")
+        title!(p, "Relative Fluorescence Quantification")
         plot_path = joinpath(plot_directory, "quantification_relative.png")
         savefig(p, plot_path)
     end

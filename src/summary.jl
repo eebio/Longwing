@@ -4,17 +4,7 @@ using Plots.PlotMeasures
 using PDFmerger
 using Combinatorics
 
-"""
-    summary(file, ptype::AbstractLongwingDataType; plot=false)
-
-Summarise a data file (.lw, plate reader, .fcs, etc.).
-
-# Arguments
-- `file::AbstractString`: The data file to be summarised.
-- `ptype::AbstractLongwingDataType`: The type of data file.
-- `plot::Bool=false`: Produce plots of the data. Defaults to false.
-"""
-function Base.summary(file::AbstractString, ::LongwingData; plot=false)
+function _summary(file::AbstractString, ::LongwingData; plot=false)
     println("")
     # Print a summary of the contents
     @info "Summary of Longwing file: $file"
@@ -76,7 +66,7 @@ function Base.summary(file::AbstractString, ::LongwingData; plot=false)
     end
 end
 
-function Base.summary(file::AbstractString, ptype::AbstractPlateReader; plot=false, csv=false)
+function _summary(file::AbstractString, ptype::AbstractPlateReader; plot=false, csv=false)
     function ms2hmsms(ms)
         h = floor(Int, ms / 3600000)
         ms -= h * 3600000
@@ -168,7 +158,7 @@ function Base.summary(file::AbstractString, ptype::AbstractPlateReader; plot=fal
     end
 end
 
-function Base.summary(file::AbstractString, ::FlowCytometryData; plot=false, csv=false)
+function _summary(file::AbstractString, ::FlowCytometryData; plot=false, csv=false)
     println("")
     @info "Summary of FCS file: $file"
     f = load(file)
