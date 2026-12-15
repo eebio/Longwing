@@ -24,7 +24,7 @@ calibrate(data, time_col, TimeseriesBlank(blanks=blank_group.OD, time_col=plate_
 """
 @kwdef struct TimeseriesBlank <: AbstractCalibrationMethod
     blanks::DataFrame
-    time_col::DataFrame
+    time_col::Union{DataFrame, Nothing} = nothing
 end
 
 """
