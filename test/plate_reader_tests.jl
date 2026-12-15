@@ -1,6 +1,6 @@
 @testitem "read spectramax" setup=[environment_path] begin
     println("read spectramax")
-    data = read_data("inputs/spectramax.xlsx")
+    data = Longwing.read_data("inputs/spectramax.xlsx")
     @test data["samples"]["plate_01_a1"]["values"]["abs700"][[1, 2, end - 1, end]] ==
         [0.1493, 0.1623, 0.3297, 0.3629]
     @test data["samples"]["plate_01_e12"]["values"]["abs600"][[1, 2, end - 1, end]] == [
@@ -35,7 +35,7 @@ end
 
 @testitem "read biotek" setup=[environment_path] begin
     println("read biotek")
-    data = read_data("inputs/biotek.xlsx")
+    data = Longwing.read_data("inputs/biotek.xlsx")
     @test data["samples"]["plate_01_a1"]["values"]["od1"][[1, 2, end - 1, end]] ==
         [0.134, 0.133, 0.131, 0.131]
     @test data["samples"]["plate_01_h12"]["values"]["od2"][[1, 2, end - 1, end]] == [
@@ -53,7 +53,7 @@ end
 
 @testitem "read tecan" setup=[environment_path] begin
     println("read tecan")
-    data = read_data("inputs/tecan.xlsx")
+    data = Longwing.read_data("inputs/tecan.xlsx")
     @test issetequal(
         keys(data["samples"]["plate_01_a1"]["values"]), ["OD_600", "OD_700", "GFP"])
     @test data["samples"]["plate_01_a1"]["values"]["OD_600"][[1, 2, end - 1, end]] ==
@@ -75,7 +75,7 @@ end
 
 @testitem "read bmg labtech" setup=[environment_path] begin
     println("read bmg labtech")
-    data = read_data("inputs/bmg.xlsx")
+    data = Longwing.read_data("inputs/bmg.xlsx")
     @test data["samples"]["plate_01_a1"]["values"]["abs600"][[1, 2, end - 1, end]] ==
         [0.182, 0.185, 0.169, 0.169]
     @test data["samples"]["plate_01_h12"]["values"]["abs700"][[1, 2, end - 1, end]] == [
@@ -100,7 +100,7 @@ end
     println("read plate reader directories")
     using Dates
 
-    data = read_data("inputs/example.xlsx")
+    data = Longwing.read_data("inputs/example.xlsx")
     @test data["samples"]["plate_01_time"]["values"]["OD"][1:2] ==
         [518000, 1118000]
     @test data["samples"]["plate_01_time"]["values"]["OD"][end] == 67118000
@@ -751,10 +751,10 @@ end
     println("fluorescence per cell")
     using DataFrames
 
-    lw = read_data("inputs/biotek.xlsx")
+    lw = Longwing.read_data("inputs/biotek.xlsx")
     filename = joinpath(Base.Filesystem.mktempdir(), "tmp.lw")
-    write_longwing(lw, filename)
-    lw = read_longwing(filename)
+    Longwing.write_longwing(lw, filename)
+    lw = Longwing.read_longwing(filename)
     trans_meta_map = Dict(Symbol(i) => Meta.parse(lw.transformations[i]["equation"])
                           for i in keys(lw.transformations))
 
@@ -811,7 +811,7 @@ end
 end
 
 @testitem "warning for calibrating multiple channels" begin
-    lw = read_longwing("inputs/example.lw")
+    lw = Longwing.read_longwing("inputs/example.lw")
     trans_meta_map = Dict(Symbol(i) => Meta.parse(lw.transformations[i]["equation"])
                           for i in keys(lw.transformations))
     data = eval(Longwing.sexp_to_nested_list(:(plate_01_a1), lw, trans_meta_map))

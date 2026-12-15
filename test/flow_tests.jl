@@ -181,7 +181,7 @@ end
 @testitem "extra fcs" setup=[environment_path] begin
     println("extra fcs")
     using Dates
-    data = read_data("inputs/extrafcs.xlsx")
+    data = Longwing.read_data("inputs/extrafcs.xlsx")
     for sample in ["plate_01_a1", "plate_01_a2", "plate_01_a3", "plate_01_a4"]
         times = data["samples"][sample]["values"]["time"]
         start_time = strip(data["samples"][sample]["metadata"]["raw_metadata"][:btim])
@@ -301,7 +301,7 @@ end
     logger = SimpleLogger(io)
 
     with_logger(logger) do
-        data = read_data("inputs/flowdir.xlsx")
+        data = Longwing.read_data("inputs/flowdir.xlsx")
     end
     str = String(take!(io))
 
@@ -310,7 +310,7 @@ end
     @test contains(str, comparison[1])
     @test contains(str, comparison[2])
 
-    data = read_data("inputs/flowdir.xlsx")
+    data = Longwing.read_data("inputs/flowdir.xlsx")
     names = Longwing.expand_groups("plate_01_[a1,b1,e1,f1,a2,a3,b11,c2,a12,b12,c12,d12,e12], plate_04_a[1:3,10:12], plate_04_b[5,6,10:12]")
     @test all([data["samples"][s]["type"] == "population" for s in names])
     @test issetequal(union(data["groups"]["plate_01"]["sample_IDs"], data["groups"]["plate_04"]["sample_IDs"]), names)

@@ -1,6 +1,6 @@
 @testitem "read data" setup=[environment_path] begin
     println("read data")
-    lw = read_data("inputs/example.xlsx")
+    lw = Longwing.read_data("inputs/example.xlsx")
     @test lw["samples"]["plate_02_a1"]["values"]["FSC_H"] == [628, 1023, 373, 1023]
     @test lw["samples"]["plate_02_a1"]["values"]["FL4_H"] ≈
         [28.133175, 310.590027, 3.819718, 2414.418213]
@@ -18,10 +18,10 @@ end
 @testitem "write lw" setup=[environment_path] begin
     println("write lw")
     # write lw from example.xlsx and read it back
-    lw = read_data("inputs/example.xlsx")
+    lw = Longwing.read_data("inputs/example.xlsx")
     filename = joinpath(Base.Filesystem.mktempdir(), "tmp.lw")
-    write_longwing(lw, filename)
-    lw_written = read_longwing(filename)
+    Longwing.write_longwing(lw, filename)
+    lw_written = Longwing.read_longwing(filename)
     names = []
     for (i, j) in lw["samples"]
         for k in keys(j["values"])
@@ -89,10 +89,10 @@ end
     println("flow cytometry data")
 
     using DataFrames
-    lw = read_data("inputs/small.xlsx")
+    lw = Longwing.read_data("inputs/small.xlsx")
     filename = joinpath(Base.Filesystem.mktempdir(), "tmp.lw")
-    write_longwing(lw, filename)
-    lw_written = read_longwing(filename)
+    Longwing.write_longwing(lw, filename)
+    lw_written = Longwing.read_longwing(filename)
 
     @test issetequal(lw_written.samples.name,
         ["plate_01_a1.FL1_H", "plate_01_a1.SSC_H",
@@ -128,12 +128,12 @@ end
 
 @testitem "write from read" setup=[environment_path] begin
     println("write from read")
-    lw = read_longwing("inputs/example.lw")
+    lw = Longwing.read_longwing("inputs/example.lw")
     println("write from read")
     filename = joinpath(Base.Filesystem.mktempdir(), "tmp.lw")
-    write_longwing(lw, filename)
+    Longwing.write_longwing(lw, filename)
     println("write from read")
-    lw_written = read_longwing(filename)
+    lw_written = Longwing.read_longwing(filename)
     println("write from read")
     @test isequal(lw.samples, lw_written.samples)
     @test isequal(lw.groups, lw_written.groups)
