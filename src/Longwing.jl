@@ -18,7 +18,6 @@ include("summarise.jl")
 include("views.jl")
 include("interactive/main.jl")
 
-export read_longwing, lw_zones, read_data, write_longwing
 export template, translate, views, summarise, untranslate
 
 export growth_rate, doubling_time, lag_time, max_od, time_to_max_growth, od_at_max_growth
@@ -54,7 +53,6 @@ export AbstractLongwingMethod, AbstractPlateReaderMethod
 export AbstractGrowthRateMethod
 export AbstractLongwingDataType, AbstractPlateReader
 export LongwingData, FlowCytometryData, BioTek, SpectraMax, Tecan, GenericTabular, BMG
-export summary
 
 using Statistics: median
 export median
