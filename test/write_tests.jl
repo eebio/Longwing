@@ -20,7 +20,7 @@ end
     using JSON
 
     input = joinpath("inputs", "extra-metadata.xlsx")
-    data = read_data(input)
+    data = Longwing.read_data(input)
     transformations_sheet = DataFrame(Longwing.XLSX.readtable(input,
         "Transformations"; stop_in_empty_row=false))
     views_sheet = DataFrame(Longwing.XLSX.readtable(input, "Views";
@@ -45,8 +45,8 @@ end
     input_lw = joinpath(dir, "input.lw")
     output_lw = joinpath(dir, "output.lw")
     output_xlsx = joinpath(dir, "output.xlsx")
-    write_longwing(data, input_lw)
-    write_longwing(read_longwing(input_lw), output_lw)
+    Longwing.write_longwing(data, input_lw)
+    Longwing.write_longwing(Longwing.read_longwing(input_lw), output_lw)
     serialized = JSON.parsefile(output_lw)
 
     @test isequal(serialized["transformations"]["t1"]["metadata"], Dict("comments" => "this is a comment", "comments2" => nothing))
