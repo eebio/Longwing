@@ -404,7 +404,7 @@ function _growth_rate(df, time_col, method::LinearOnLog; plot_directory=nothing,
 end
 
 @kwdef struct ExpandingWindow <: AbstractGrowthRateMethod
-    window_size::Int = 5
+    window_size::Int = 10
     growth_threshold::Float64 = 0.95
 end
 
