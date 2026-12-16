@@ -794,3 +794,27 @@ end
     @test_throws "Invalid well syntax in group expansion" Longwing.expand_groups("plate_01_a[1:12], plate_01_b[1:12], plate_01_[1:12]")
     @test_throws "Invalid well syntax in group expansion" Longwing.expand_groups("plate_01_a[1:12, 13, a]")
 end
+
+@testitem "luminescence data" begin
+    d, _ = read("inputs/lumin-spectramax.txt", SpectraMax())
+    @test haskey(d, "Lumin")
+    @test d["Lumin"][!, "A1"] == [1.0, 1.0, 3.0, 0.0]
+    @test d["Lumin"][!, "B3"] == [2.0, 1.0, 1.0, 0.0]
+    @test d["Lumin"][!, "temperature"] == [18.0, 18.0, 18.0, 18.5]
+
+    d, _ = read("inputs/lumin-bmg.csv", BMG())
+    @test haskey(d, "LUM_Full_Signal")
+    @test d["LUM_Full_Signal"][!, "A1"] == [28, 31, 26]
+    @test d["LUM_Full_Signal"][!, "B3"] == [25, 21, 26]
+    @test all(ismissing.(d["LUM_Full_Signal"][!, "temperature"]))
+
+    d, _ = read("inputs/lumin-tecan.xlsx", Tecan())
+    @test haskey(d, "Lov_Dual")
+    @test d["Lov_Dual"][1:3, "A1"] == [1487, 1791, 1694]
+    @test d["Lov_Dual"][end-2:end, "B11"] == [176345, 165650, 152478]
+    @test d["Lov_Dual"][1:3, "temperature"] == [37.6, 37, 37]
+    @test haskey(d, "Luc_Dual")
+    @test d["Luc_Dual"][1:3, "A1"] == [4378, 5349, 4732]
+    @test d["Luc_Dual"][(end-2):end, "B11"] == [252020, 241171, 229031]
+    @test d["Luc_Dual"][1:3, "temperature"] == [37.6, 37, 37]
+end
