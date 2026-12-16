@@ -35,21 +35,21 @@ end
 
 @testitem "update example.lw and summarise.lw" setup=[environment_path] begin
     println("update example.lw and summarise.lw")
-    data = read_data("inputs/example.xlsx")
+    data = Longwing.read_data("inputs/example.xlsx")
     data["metadata"]["date_created"] = ""
     data["metadata"]["date_modified"] = ""
     data["metadata"]["versioninfo"] = ""
     data["metadata"]["Manifest.toml"] = ""
     data["metadata"]["Project.toml"] = ""
-    write_longwing(data, "inputs/example.lw")
+    Longwing.write_longwing(data, "inputs/example.lw")
 
-    data = read_data("inputs/summarise.xlsx")
+    data = Longwing.read_data("inputs/summarise.xlsx")
     data["metadata"]["date_created"] = ""
     data["metadata"]["date_modified"] = ""
     data["metadata"]["versioninfo"] = ""
     data["metadata"]["Manifest.toml"] = ""
     data["metadata"]["Project.toml"] = ""
-    write_longwing(data, "inputs/summarise.lw")
+    Longwing.write_longwing(data, "inputs/summarise.lw")
 end
 
 @run_package_tests

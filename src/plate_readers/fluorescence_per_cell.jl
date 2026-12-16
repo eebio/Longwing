@@ -20,6 +20,18 @@ Calculate fluorescence per cell (normalised by OD).
 """
 function fluorescence end
 
+"""
+    RatioAtTime(time::Float64)
+Calculate fluorescence per cell (normalised by OD) at a specific timepoint.
+
+# Arguments
+- `time`: the timepoint (in minutes) at which to calculate fluorescence per cell.
+
+# Example
+```julia
+fluorescence(data_fl, time_fl, data_od, time_od, RatioAtTime(time=60.0))
+```
+"""
 @kwdef struct RatioAtTime <: AbstractFluorescenceMethod
     time::Float64
 end
@@ -61,6 +73,20 @@ struct RatioAtMaxGrowth <: AbstractFluorescenceMethod
     kwargs::Dict{Symbol,Any}
 end
 
+"""
+    RatioAtMaxGrowth(method::AbstractGrowthRateMethod; kwargs...)
+
+Calculate fluorescence per cell (normalised by OD) at the time of maximum growth rate.
+
+# Arguments
+- `method`: The method used to calculate the maximum growth rate.
+- `kwargs`: Additional keyword arguments to pass to the growth rate method.
+
+# Example
+```julia
+RatioAtMaxGrowth(Endpoints(start_time=30, end_time=90))
+```
+"""
 function RatioAtMaxGrowth(method::AbstractGrowthRateMethod; kwargs...)
     return RatioAtMaxGrowth(method, kwargs)
 end

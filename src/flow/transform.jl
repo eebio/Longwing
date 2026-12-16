@@ -20,6 +20,8 @@ Keywords:
     `.max` and `.min` columns won't be transformed if only a channel name is specified in
     `cols` (e.g., `:FSC-A`), but will be transformed if the full column name is specified
     (e.g., `:FSC-A.max`).
+
+The `id` and `longwing_well` columns are always left unchanged.
 """
 function transform(data::AbstractDataFrame, method::AbstractTransformMethod; cols=names(data))
     data = deepcopy(data)
@@ -46,6 +48,8 @@ Keywords:
     the `.max` and `.min` columns won't be untransformed if only a channel name is specified
     in `cols` (e.g., `:FSC-A`), but will be untransformed if the full column name is
     specified (e.g., `:FSC-A.max`).
+
+The `id` and `longwing_well` columns are always left unchanged.
 """
 function untransform(data::DataFrame, method::AbstractTransformMethod; cols=names(data))
     data = deepcopy(data)

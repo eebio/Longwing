@@ -18,7 +18,6 @@ include("summary.jl")
 include("views.jl")
 include("interactive/main.jl")
 
-export read_longwing, lw_zones, read_data, write_longwing
 export template, translate, views, summary, untranslate
 
 export growth_rate, doubling_time, lag_time, max_od, time_to_max_growth, od_at_max_growth

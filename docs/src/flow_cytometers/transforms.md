@@ -1,6 +1,6 @@
 # Transforms
 
-Flow cytometry data typically varies across multiple orders of magnitude and includes both positive and negative values. As such, you may want to apply any of a long list of different transformations. We have a selection of them implementated in the Longwing Data Standard. They can be accessed through the `transform(data, Transform())` and `untransform(data, Transform())` functions.
+Flow cytometry data typically varies across multiple orders of magnitude and includes both positive and negative values. As such, you may want to apply any of a long list of different transformations. We have a selection of them implementated in the Longwing Data Standard. They can be applied and reversed using `transform(data, Method())` and `untransform(data, Method())`.
 
 ```@docs; canonical=false
 transform
@@ -13,14 +13,42 @@ The different methods that can be used with the `transform` and `untransform` fu
 
 ```@docs; canonical=false
 Log
+```
+
+```@docs; canonical=false
 Log10
+```
+
+```@docs; canonical=false
 Log2
+```
+
+```@docs; canonical=false
 Log1p
+```
+
+```@docs; canonical=false
 Arcsinh
+```
+
+```@docs; canonical=false
 Linear
+```
+
+```@docs; canonical=false
 Bound
+```
+
+```@docs; canonical=false
 Hyperlog
+```
+
+```@docs; canonical=false
 Logicle
+```
+
+```@docs; canonical=false
+Identity
 ```
 
 ## Selecting Columns
@@ -31,14 +59,11 @@ By default, `transform` and `untransform` are applied to all columns in the data
 transform(data, Logicle(), cols=["BL1_H", "BL2_H"])
 ```
 
-The `id` column is always left untouched, regardless of what you pass to `cols`.
+The `id` and `longwing_well` columns are always left untouched, regardless of what you pass to `cols`.
 
 ## Implementation Details
 
-If you want to implement a new transform method to be included in the Longwing Data Standard, you need to:
-
-!!! todo
-    This isn't right for how the transform method works, theres only one transform type
+If you want to implement a new transform method to be included in the *Longwing Compiler*, you need to:
 
 * Open a pull request with the following code changes
 * Define a new function which returns a `Transform` object in `src/flow/transform.jl`

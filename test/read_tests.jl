@@ -193,7 +193,7 @@ end
 
 @testitem "read_longwing tests" setup=[MockLongwing] begin
     println("read_longwing tests")
-    lw = read_longwing(MockLongwing.temp_file)
+    lw = Longwing.read_longwing(MockLongwing.temp_file)
     @test issetequal(lw.samples.name,
         ["plate_01_a1.FL1_A", "plate_01_a1.SSC_H", "plate_01_a1.FSC_H",
             "plate_01_a2.FL1_A", "plate_01_a2.SSC_H", "plate_01_a2.FSC_H"])
@@ -378,7 +378,7 @@ end
 @testitem "expression" setup=[MockLongwing] begin
     println("expression")
     using DataFrames
-    lw = read_longwing(MockLongwing.temp_file)
+    lw = Longwing.read_longwing(MockLongwing.temp_file)
     lw.transformations["extra_transform"] = Dict{String,Any}("equation" => "sum([1,2,3,4])")
     trans_meta_map = Dict(Symbol(i) => Meta.parse(lw.transformations[i]["equation"])
                           for i in keys(lw.transformations))
@@ -463,7 +463,7 @@ end
 
 @testitem "blocked expressions" setup=[MockLongwing] begin
     using DataFrames
-    lw = read_longwing(MockLongwing.temp_file)
+    lw = Longwing.read_longwing(MockLongwing.temp_file)
     lw.transformations["extra_transform"] = Dict{String,Any}("equation" => "sum([1,2,3,4])")
     trans_meta_map = Dict(Symbol(i) => Meta.parse(lw.transformations[i]["equation"])
                           for i in keys(lw.transformations))
@@ -477,7 +477,7 @@ end
 
 @testitem "produce_views" setup=[environment_path] begin
     println("produce_views")
-    lw = read_longwing("inputs/example.lw")
+    lw = Longwing.read_longwing("inputs/example.lw")
     trans_meta_map = Dict(Symbol(i) => Meta.parse(lw.transformations[i]["equation"])
                           for i in keys(lw.transformations))
     a = Longwing.produce_views(lw, trans_meta_map)
@@ -572,9 +572,9 @@ end
 
     # More complex views
     dir = mktempdir()
-    x = read_data("inputs/views.xlsx")
-    write_longwing(x, joinpath(dir, "views.lw"))
-    lw = read_longwing(joinpath(dir, "views.lw"))
+    x = Longwing.read_data("inputs/views.xlsx")
+    Longwing.write_longwing(x, joinpath(dir, "views.lw"))
+    lw = Longwing.read_longwing(joinpath(dir, "views.lw"))
     trans_meta_map = Dict(Symbol(i) => Meta.parse(lw.transformations[i]["equation"])
                           for i in keys(lw.transformations))
     out = Longwing.produce_views(lw, trans_meta_map)
@@ -591,9 +591,9 @@ end
     println("kw name collision")
     dir = mktempdir()
     cp("inputs/kw_name_collision.xlsx", joinpath(dir, "kw_name_collision.xlsx"))
-    lw = read_data(joinpath(dir, "kw_name_collision.xlsx"))
-    write_longwing(lw, joinpath(dir, "kw_name_collision.lw"))
-    lw = read_longwing(joinpath(dir, "kw_name_collision.lw"))
+    lw = Longwing.read_data(joinpath(dir, "kw_name_collision.xlsx"))
+    Longwing.write_longwing(lw, joinpath(dir, "kw_name_collision.lw"))
+    lw = Longwing.read_longwing(joinpath(dir, "kw_name_collision.lw"))
     trans_meta_map = Dict(Symbol(i) => Meta.parse(lw.transformations[i]["equation"])
                           for i in keys(lw.transformations))
     out = Longwing.produce_views(lw, trans_meta_map)
@@ -605,9 +605,9 @@ end
     dir = mktempdir()
     @test !isfile("method.txt")
     cp("inputs/non_table_views.xlsx", joinpath(dir, "non_table_views.xlsx"))
-    lw = read_data(joinpath(dir, "non_table_views.xlsx"))
-    write_longwing(lw, joinpath(dir, "non_table_views.lw"))
-    lw = read_longwing(joinpath(dir, "non_table_views.lw"))
+    lw = Longwing.read_data(joinpath(dir, "non_table_views.xlsx"))
+    Longwing.write_longwing(lw, joinpath(dir, "non_table_views.lw"))
+    lw = Longwing.read_longwing(joinpath(dir, "non_table_views.lw"))
     trans_meta_map = Dict(Symbol(i) => Meta.parse(lw.transformations[i]["equation"])
                           for i in keys(lw.transformations))
 
@@ -627,7 +627,7 @@ end
 
 @testitem "to_rfi" begin
     println("to_rfi")
-    lw = read_longwing("inputs/example.lw")
+    lw = Longwing.read_longwing("inputs/example.lw")
     out = Longwing.to_rfi(lw, "plate_02_a1")
     # Linear test with no gain
     @test out[!, "FSC_H"] == [628.0, 1023.0, 373.0, 1023.0]
@@ -641,7 +641,7 @@ end
 
 @testitem "raw metadata" begin
     println("raw metadata")
-    lw = read_longwing("inputs/example.lw")
+    lw = Longwing.read_longwing("inputs/example.lw")
     metadata = lw.samples.metadata[lw.samples.name .== "plate_02_a1.FL1_A"][1]
     @test haskey(metadata, "raw_metadata")
     @test metadata["raw_metadata"]["creator"] == "CELLQuest<aa> 3.3"
@@ -708,12 +708,12 @@ end
 @testitem "issue 34" setup=[environment_path] begin
     # Importing from excel with single channel reads a Int, not a String
     # which can then fail at regex
-    read_data("inputs/issue34.xlsx")
+    Longwing.read_data("inputs/issue34.xlsx")
 end
 
 @testitem "empty template rows" setup=[environment_path] begin
     # Test the empty rows in the template don't stop data being imported
-    lw = read_data("inputs/blank_rows.xlsx")
+    lw = Longwing.read_data("inputs/blank_rows.xlsx")
     @test "plate_01_time" in keys(lw["samples"])
     @test "plate_02_time" in keys(lw["samples"])
     @test "g1" in keys(lw["groups"])
@@ -726,17 +726,17 @@ end
 
 @testitem "invalid channel map" setup=[environment_path] begin
     # Test that invalid channel map entries are handled gracefully
-    @test_throws "New channel name a really bad channel name" read_data("inputs/invalid_channel_map.xlsx")
+    @test_throws "New channel name a really bad channel name" Longwing.read_data("inputs/invalid_channel_map.xlsx")
 end
 
 @testitem "requested missing channel" setup=[environment_path] begin
     # Test that requesting a channel that isn't in the data throws an error
-    @test_throws "Requested channel missing_channel_i_want not found in file" read_data("inputs/requested_but_missing_channel.xlsx")
+    @test_throws "Requested channel missing_channel_i_want not found in file" Longwing.read_data("inputs/requested_but_missing_channel.xlsx")
 end
 
 @testitem "no specified channels" setup = [environment_path] begin
     # Test that if no channels are specified, all channels are read in
-    lw = read_data("inputs/no-specified-channels.xlsx")
+    lw = Longwing.read_data("inputs/no-specified-channels.xlsx")
     @test "abs600" in keys(lw["samples"]["plate_01_a1"]["values"])
     @test "abs700" in keys(lw["samples"]["plate_01_a1"]["values"])
     @test "flu" in keys(lw["samples"]["plate_01_a1"]["values"])
@@ -745,14 +745,14 @@ end
 
 @testitem "group metadata" setup=[environment_path] begin
     # Test that group metadata is read in correctly
-    lw = read_data("inputs/extra-metadata.xlsx")
+    lw = Longwing.read_data("inputs/extra-metadata.xlsx")
     @test lw["groups"]["plate1"]["metadata"] == Dict("autodefined" => "false", "Plate reader" => true)
     @test lw["groups"]["otherdata"]["metadata"] == Dict("autodefined" => "false", "Plate reader" => false)
 end
 
 @testitem "groups of groups" setup=[environment_path] begin
     # Test that groups of groups are read in correctly
-    lw = read_data("inputs/groups-of-groups.xlsx")
+    lw = Longwing.read_data("inputs/groups-of-groups.xlsx")
     @test issetequal(lw["groups"]["row1"]["sample_IDs"], lowercase.(Longwing.expand_groups("plate_01_a[1:12]")))
     @test issetequal(lw["groups"]["otherdata"]["sample_IDs"], lowercase.(Longwing.expand_groups("plate_01_c5")))
     @test issetequal(lw["groups"]["lots_of_wells"]["sample_IDs"], lowercase.(Longwing.expand_groups("plate_01_b[3:2:12], plate_01_[f,h][1:2:3, 5:7, 10, 12]")))

@@ -21,6 +21,26 @@ Arguments:
 """
 function gate end
 
+"""
+    KDE(; channels, gate_frac=0.65, nbins=1024, transform_x=Logicle(), transform_y=Logicle())
+
+Construct a kernel density estimation gate. The gate estimates the density of events in
+two channels and retains events in the densest bins until at least `gate_frac` of the data
+is kept.
+The transforms are applied to the selected channels before estimating density.
+
+Arguments:
+- `channels::Vector{String}`: The two channel names used for gating.
+- `gate_frac::Float64`: Fraction of events to retain, defaulting to `0.65`.
+- `nbins::Int64`: Number of bins per channel for the density grid, defaulting to `1024`.
+- `transform_x`, `transform_y`: Transform or unary function applied to each channel
+  before density estimation. Both default to `Logicle()`.
+
+# Example
+```julia
+gate(data, KDE(channels=["FSC_A", "SSC_A"], gate_frac=0.65))
+```
+"""
 @kwdef struct KDE <: AbstractAutoGate
     channels::Vector{String}
     gate_frac::Float64 = 0.65
@@ -93,6 +113,22 @@ function gate(data, method::KDE)
     return data[sort(indicies_to_keep), :]
 end
 
+"""
+    HighLowGate(; channel, max=Inf, min=-Inf)
+
+Keep events whose value in `channel` is greater than or equal to `min` and less than
+`max`. Either bound can be omitted.
+
+Arguments:
+- `channel::String`: Channel on which to gate.
+- `min::Float64`: Inclusive lower bound, defaulting to `-Inf`.
+- `max::Float64`: Exclusive upper bound, defaulting to `Inf`.
+
+# Example
+```julia
+gate(data, HighLowGate(channel="FL1_A", min=500, max=2000))
+```
+"""
 @kwdef struct HighLowGate <: AbstractManualGate
     channel::String
     max::Float64 = Inf
@@ -104,6 +140,23 @@ function gate(data, method::HighLowGate)
     return data[dat_mask, :]
 end
 
+"""
+    RectangleGate(; channel_x, channel_y, x_min, x_max, y_min, y_max)
+
+Keep events inside a rectangular region in two channels. Lower bounds are inclusive and
+upper bounds are exclusive.
+
+Arguments:
+- `channel_x::String`, `channel_y::String`: Channels defining the x and y axes.
+- `x_min::Float64`, `x_max::Float64`: Inclusive lower and exclusive upper x bounds.
+- `y_min::Float64`, `y_max::Float64`: Inclusive lower and exclusive upper y bounds.
+
+# Example
+```julia
+gate(data, RectangleGate(channel_x="FSC_A", channel_y="SSC_A",
+    x_min=0, x_max=1000, y_min=0, y_max=1000))
+```
+"""
 @kwdef struct RectangleGate <: AbstractManualGate
     channel_x::String
     channel_y::String
@@ -119,6 +172,24 @@ function gate(data, method::RectangleGate)
     return data[dat_mask, :]
 end
 
+"""
+    QuadrantGate(; channel_x, channel_y, x_cutoff, y_cutoff, quadrant)
+
+Keep events in one of the four regions defined by x and y cutoffs. Quadrants are numbered
+clockwise from the upper-right: 1 (upper-right), 2 (lower-right), 3 (lower-left), and
+4 (upper-left).
+
+Arguments:
+- `channel_x::String`, `channel_y::String`: Channels defining the x and y axes.
+- `x_cutoff::Float64`, `y_cutoff::Float64`: Values dividing the channels into quadrants.
+- `quadrant::Int64`: Quadrant to keep, from 1 to 4.
+
+# Example
+```julia
+gate(data, QuadrantGate(channel_x="FSC_A", channel_y="SSC_A",
+    x_cutoff=500, y_cutoff=250, quadrant=1))
+```
+"""
 @kwdef struct QuadrantGate <: AbstractManualGate
     channel_x::String
     channel_y::String
@@ -146,6 +217,21 @@ function gate(data, method::QuadrantGate)
     return data[dat_mask, :]
 end
 
+"""
+    PolygonGate(; channel_x, channel_y, points)
+
+Keep events inside the polygon defined by vertices in the selected x and y channels.
+
+Arguments:
+- `channel_x::String`, `channel_y::String`: Channels defining the x and y axes.
+- `points::Vector{Tuple{Float64,Float64}}`: Ordered polygon vertices.
+
+# Example
+```julia
+gate(data, PolygonGate(channel_x="FSC_A", channel_y="SSC_A",
+    points=[(0.0, 0.0), (100.0, 0.0), (50.0, 100.0)]))
+```
+"""
 @kwdef struct PolygonGate <: AbstractManualGate
     channel_x::String
     channel_y::String
@@ -159,6 +245,22 @@ function gate(data, method::PolygonGate)
     return data[dat_mask, :]
 end
 
+"""
+    EllipseGate(; channel_x, channel_y, points, center=nothing)
+
+Fit an ellipse to points in two channels and keep events inside it. Supply at least five
+points on the ellipse, or at least three points and the ellipse center.
+
+Arguments:
+- `channel_x::String`, `channel_y::String`: Channels defining the x and y axes.
+- `points`: Points on the ellipse, as `(x, y)` tuples.
+- `center`: Optional `(x, y)` center, required when providing only three or four points.
+
+# Example
+```julia
+gate(data, EllipseGate(channel_x="FSC_A", channel_y="SSC_A", points=ellipse_points))
+```
+"""
 struct EllipseGate <: AbstractManualGate
     channel_x::String
     channel_y::String
@@ -251,18 +353,33 @@ function gated_proportion(data_before, data_after)
 end
 
 # Logical operations on gates
+"""
+    AndGate(gate1, gate2)
+
+Combine two gates and keep events that pass both.
+"""
 struct AndGate{X,Y} <:
     AbstractLogicalGate where {X<:AbstractGatingMethod,Y<:AbstractGatingMethod}
     gate1::X
     gate2::Y
 end
 
+"""
+    OrGate(gate1, gate2)
+
+Combine two gates and keep events that pass either gate.
+"""
 struct OrGate{X,Y} <:
     AbstractLogicalGate where {X<:AbstractGatingMethod,Y<:AbstractGatingMethod}
     gate1::X
     gate2::Y
 end
 
+"""
+    NotGate(gate)
+
+Keep events that do not pass `gate`.
+"""
 struct NotGate{X} <: AbstractLogicalGate where {X<:AbstractGatingMethod}
     gate1::X
 end
@@ -279,13 +396,28 @@ function Base.:!(g::AbstractGatingMethod)
     return NotGate(g)
 end
 
+"""
+    and(gate1, gate2)
+
+Combine gates, keeping events that pass both. Equivalent to `gate1 & gate2`.
+"""
 function and(g1::AbstractGatingMethod, g2::AbstractGatingMethod)
     return g1 & g2
 end
+"""
+    or(gate1, gate2)
+
+Combine gates, keeping events that pass either. Equivalent to `gate1 | gate2`.
+"""
 function or(g1::AbstractGatingMethod, g2::AbstractGatingMethod)
     return g1 | g2
 end
 
+"""
+    not(gate)
+
+Return a gate that keeps events not passing `gate`. Equivalent to `!gate`.
+"""
 function not(g::AbstractGatingMethod)
     return !g
 end

@@ -82,6 +82,31 @@ function cluster(data, method; plot_directory = nothing)
     return sorted_clusters, sorted_summaries
 end
 
+"""
+    MEF(; beads, mef, channel, summary=median, seed=0, nInit=100, nIter=100,
+        nRepeats=10, transform=Logicle())
+
+Configure bead-based fluorescence calibration from relative fluorescence intensity (RFI)
+to molecules of equivalent fluorescence (MEF), or another supplied unit.
+
+Arguments:
+- `beads::DataFrame`: Flow cytometry data containing the calibration bead populations.
+- `mef::Vector`: MEF value for each bead population in ascending fluorescence order. Use
+    `nothing` for a population that should be excluded. For example, to remove peaks
+    associated with debris.
+- `channel::String`: Fluorescence channel used for calibration.
+- `summary::Function`: Statistic used to summarize each cluster, defaulting to `median`.
+- `seed::Int`: Random seed for clustering, defaulting to `0`.
+- `nInit::Int`: Number of k-means initializations, defaulting to `100`.
+- `nIter::Int`: Number of expectation-maximization iterations, defaulting to `100`.
+- `nRepeats::Int`: Number of clustering repetitions, defaulting to `10`.
+- `transform::Transform`: Transform applied before clustering, defaulting to `Logicle()`.
+
+# Example
+```julia
+MEF(beads=beads, mef=[1e4, 5e4, 2e5], channel="BL1_H")
+```
+"""
 @kwdef struct MEF
     beads::DataFrame
     mef::Vector
@@ -94,6 +119,20 @@ end
     transform::Transform = Logicle()
 end
 
+"""
+    calibrate(df, method::MEF; plot_directory=nothing)
+
+Cluster the bead populations, fit a standard curve from their fluorescence summaries to
+the supplied MEF values, and apply that curve to `df`.
+
+Arguments:
+- `df::DataFrame`: Flow cytometry data to calibrate.
+- `method::MEF`: Bead data, calibration values, channel, and clustering settings.
+
+Keyword arguments:
+- `plot_directory`: Optional directory for calibration plots. Use `:temp` to create a
+    temporary directory.
+"""
 function calibrate(df, method::MEF; plot_directory = nothing)
     if plot_directory == :temp
         plot_directory = mktempdir()
@@ -156,6 +195,22 @@ function calibrate(df, method::MEF; plot_directory = nothing)
     return calibrate(df, summaries, method; plot_directory)
 end
 
+"""
+    calibrate(df::DataFrame, summaries::Vector, method::MEF; plot_directory=nothing)
+
+Apply an MEF standard curve to `df` using precomputed bead fluorescence summaries. Use
+this method when the bead peak locations are already known and clustering can be skipped.
+
+Arguments:
+- `df::DataFrame`: Flow cytometry data to calibrate.
+- `summaries::Vector`: Fluorescence summary for each bead population, in the same order as
+  `method.mef`.
+- `method::MEF`: MEF calibration configuration.
+
+Keyword arguments:
+- `plot_directory`: Optional directory for the standard-curve plot. Use `:temp` to create
+  a temporary directory.
+"""
 function calibrate(df::DataFrame, summaries::Vector, method::MEF; plot_directory = nothing)
     to_mef = fit_standard_curve(summaries, method.mef, method, plot_directory)
 

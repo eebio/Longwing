@@ -4,22 +4,40 @@ using DataInterpolations
 
 abstract type AbstractCalibrationMethod <: AbstractPlateReaderMethod end
 
+"""
+    TimeseriesBlank(; blanks, time_col = nothing)
+
+Calibrate a timeseries curve by subtracting the average across the blank wells (averaged
+    over wells but not over time) from each timepoint.
+
+`calibrated(t) = data(t) - (blank_well_1(t) + blank_well_2(t) + ... + blank_well_n(t)) / n`
+
+Arguments:
+- `blanks::DataFrame`: DataFrame containing the blank data.
+- `time_col::Union{DataFrame, Nothing}`: Time column associated with the blank data. If
+    `nothing`, the time column from the data will be used.
+
+# Example
+```julia
+calibrate(data, time_col, TimeseriesBlank(blanks=blank_group.OD, time_col=plate_01_time.OD))
+```
+"""
 @kwdef struct TimeseriesBlank <: AbstractCalibrationMethod
     blanks::DataFrame
     time_col::Union{DataFrame, Nothing} = nothing
 end
 
 """
-    calibrate(data, time_col, method::AbstractCalibrationMethod)
+    calibrate(data, time_col, method::AbstractCalibrationMethod; offset = 0)
 
 Calibrate data, for example, to remove background OD signal.
 
-Arguments:
+# Arguments
 - `data::DataFrame`: DataFrame containing the data to be calibrated.
-- `time_col::Union{DataFrame, Nothing}`: Time column associated with the data.
+- `time_col::DataFrame`: Time column associated with the data.
 - `method::AbstractCalibrationMethod`: Method to use for calibration.
 
-Keywords:
+# Keywords
 - `offset::Number`: Value to add to the calibrated data after calibration (default: 0).
 """
 function calibrate(data, time_col, method::AbstractCalibrationMethod; offset)
@@ -46,6 +64,26 @@ function calibrate(data, time_col, method::TimeseriesBlank)
     return data .- averaged_blanks
 end
 
+"""
+    SmoothedTimeseriesBlank(; blanks, time_col=nothing)
+
+Calibrate a timeseries curve by subtracting a smoothed version of the average across the
+    blank wells from each timepoint.
+
+Smoothing is done by fitting a linear model to the data from all blank wells.
+
+`calibrated(t) = data(t) - linear_model(t)`
+
+# Arguments
+- `blanks::DataFrame`: DataFrame containing the blank data.
+- `time_col::Union{DataFrame, Nothing}`: Time column associated with the blank data. If
+    `nothing`, the time column from the data will be used.
+
+# Example
+```julia
+calibrate(data, time_col, SmoothedTimeseriesBlank(blanks=blank_group.OD, time_col=plate_01_time.OD))
+```
+"""
 @kwdef struct SmoothedTimeseriesBlank <: AbstractCalibrationMethod
     blanks::DataFrame
     time_col::Union{DataFrame, Nothing} = nothing
@@ -66,6 +104,22 @@ function calibrate(data, time_col, method::SmoothedTimeseriesBlank)
     return data .- smoothed_blanks
 end
 
+"""
+    MeanBlank(; blanks)
+
+Calibrate a timeseries curve by subtracting the mean of the blank wells (averaged over wells
+    and over time) from each timepoint.
+
+`calibrated(t) = data(t) - blank_mean`
+
+# Arguments
+- `blanks::DataFrame`: DataFrame containing the blank data.
+
+# Example
+```julia
+calibrate(data, time_col, MeanBlank(blanks=blank_group.OD))
+```
+"""
 @kwdef struct MeanBlank <: AbstractCalibrationMethod
     blanks::DataFrame
 end
@@ -78,6 +132,22 @@ function calibrate(data, _, method::MeanBlank)
     return data .- means
 end
 
+"""
+    MinBlank(; blanks)
+
+Calibrate a timeseries curve by subtracting the minimum of the blank wells (minimised over
+well and time) from each timepoint.
+
+`calibrated(t) = data(t) - blank_min`
+
+# Arguments
+- `blanks::DataFrame`: DataFrame containing the blank data.
+
+# Example
+```julia
+calibrate(data, time_col, MinBlank(blanks=blank_group.OD))
+```
+"""
 @kwdef struct MinBlank <: AbstractCalibrationMethod
     blanks::DataFrame
 end
@@ -90,6 +160,19 @@ function calibrate(data, _, method::MinBlank)
     return data .- mins
 end
 
+"""
+    MinData()
+
+Calibrate a timeseries curve by subtracting the minimum value of the data (minimised over
+    time) from each timepoint. The minimum value is calculated for each well independently.
+
+`calibrated(t) = data(t) - min(data)`
+
+# Example
+```julia
+calibrate(data, time_col, MinData())
+```
+"""
 struct MinData <: AbstractCalibrationMethod end
 
 function calibrate(data, _, ::MinData)
@@ -102,6 +185,19 @@ function calibrate(data, _, ::MinData)
     return data
 end
 
+"""
+    StartData()
+
+Calibrate a timeseries curve by subtracting the starting value of the data (first timepoint)
+    from each timepoint. The starting value is calculated for each well independently.
+
+`calibrated(t) = data(t) - data(t=0)`
+
+# Example
+```julia
+calibrate(data, time_col, StartData())
+```
+"""
 struct StartData <: AbstractCalibrationMethod end
 
 function calibrate(data, _, ::StartData)

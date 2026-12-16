@@ -8,17 +8,23 @@ Longwing.smooth
 
 ## MovingAverage
 
-This method performs a moving average smoothing.
+`MovingAverage` smooths each column by averaging a centered window of data points. Near the start and end of a column, the window uses the available points.
 
-It can be called using `smooth(data, time_col, MovingAverage(window_size))`. `window_size` defines the number of points to be included in the moving average calculation (including the centre point). If an even number is specified, an extra point behind the centre will be included. Near endpoints the number of points averaged over is reduced. You can also specify two arguments for `MovingAverage(window_ahead, window_behind)`, where `MovingAverage(1,1)` is equivalent to `MovingAverage(3)`.
+```@docs; canonical=false
+MovingAverage
+```
 
 ## MovingTimeAverage
 
-This method also performs moving average smoothing, but the `window_size` is specified in minutes rather than number of data points.
+`MovingTimeAverage` also performs moving average smoothing, but defines the window width in minutes rather than in number of data points.
+
+```@docs; canonical=false
+MovingTimeAverage
+```
 
 ## Implementation Details
 
-If you want to implement a new smoothing method to be included in the Longwing Data Standard, you need to:
+If you want to implement a new smoothing method to be included in the *Longwing Compiler*, you need to:
 
 - Open a pull request with the following code changes
 - Define a new struct for your method type in `src/plate_readers/smoothing.jl`

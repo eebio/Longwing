@@ -26,7 +26,7 @@ The **Type** defines whether the data is `plate reader` or `flow` to determine h
 
 The **Data Location** gives the full filepath to the data. It should include any filename extensions (like **.xlsx** or **.csv**)
 
-**Channels** identifies the specific channels that you would like to save in the Longwing file. If left blank, then all will be saved. This should be a comma-separated list is multiple channels are to be included. Spaces may be optionally included after the commas. The channel names should be formatted as they are printed by `lw summary`.
+**Channels** identifies the specific channels that you would like to save in the *Longwing File*. If left blank, then all will be saved. This should be a comma-separated list is multiple channels are to be included. Spaces may be optionally included after the commas. The channel names should be formatted as they are printed by `lw summary`.
 
 The **Plate brand** identifies the format the data will be in and how it should be parsed. Available options are: `spectramax`, `biotek`, `bmg`, `tecan` and `generic`. Leave it blank for flow cytometry data.
 
@@ -67,7 +67,7 @@ Additional metadata can be added to each group by adding more columns. Each colu
 
 On the transformations sheet, you can define the post-processing you want to apply to your data. This typically involves calibrations and calculating summary statistics.
 
-In the left column, you can name your transformation. In the right column, you can provide the code for the transformation you want to run. This can be arbitrary Julia code, but most commonly is just calling one of the Longwing Data Standard methods for [Plate Reader](@ref plate_reader) and [Flow Cytometry](@ref flow_cytometry) data.
+In the left column, you can name your transformation. In the right column, you can provide the code for the transformation you want to run. This can be arbitrary Julia code, but most commonly is just calling one of the *Longwing Compiler* methods for [Plate Reader](@ref plate_reader) and [Flow Cytometry](@ref flow_cytometry) data.
 
 In the example below, we define a short name for the times from plate 1. Then we calibrate our groups based on the blank group, then calculate doubling times on each of the calibrated transformations.
 

@@ -31,6 +31,8 @@ PAGES = [
     "Data Format" => "data_format.md",
     "Command Line Interface" => "cli.md",
     "Excel Interface" => "excel.md",
+    "Reproducibility" => "reproducibility.md",
+    "FAQ" => "faqs.md",
     "API" => "api.md"
 ]
 
